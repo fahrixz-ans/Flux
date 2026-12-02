@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="flux_background">#FF0B0914</color>
+    <color name="flux_surface">#FF131022</color>
+    <color name="flux_violet">#FF7C3AED</color>
+    <color name="flux_lavender">#FFA78BFA</color>
+</resources>

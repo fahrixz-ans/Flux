@@ -1,0 +1,6 @@
+{
+  "name": "Flux Motion",
+  "description": "Motion project converter untuk membaca dan menganalisis file XML Alight Motion serta mempersiapkan konversi ke draft CapCut yang editable.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

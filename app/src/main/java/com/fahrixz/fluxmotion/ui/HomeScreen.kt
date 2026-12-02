@@ -1,0 +1,1284 @@
+package com.fahrixz.fluxmotion.ui
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.TextSnippet
+import androidx.compose.material.icons.filled.Analytics
+import androidx.compose.material.icons.filled.AspectRatio
+import androidx.compose.material.icons.filled.Audiotrack
+import androidx.compose.material.icons.filled.AutoAwesomeMotion
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Code
+import androidx.compose.material.icons.filled.DeleteSweep
+import androidx.compose.material.icons.filled.ErrorOutline
+import androidx.compose.material.icons.filled.FileOpen
+import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.HourglassTop
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Layers
+import androidx.compose.material.icons.filled.MovieCreation
+import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material.icons.filled.Polyline
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.ShapeLine
+import androidx.compose.material.icons.filled.Terminal
+import androidx.compose.material.icons.filled.Transform
+import androidx.compose.material.icons.filled.Videocam
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.filled.WarningAmber
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.R
+import com.fahrixz.fluxmotion.importer.XmlFileMetadataReader
+import com.fahrixz.fluxmotion.importer.rememberXmlFilePickerLauncher
+import com.fahrixz.fluxmotion.model.ActivityLogEntry
+import com.fahrixz.fluxmotion.model.LayerType
+import com.fahrixz.fluxmotion.model.LogLevel
+import com.fahrixz.fluxmotion.model.MotionLayer
+import com.fahrixz.fluxmotion.model.SelectedXmlFile
+import com.fahrixz.fluxmotion.ui.theme.FluxAmber
+import com.fahrixz.fluxmotion.ui.theme.FluxAmberContainer
+import com.fahrixz.fluxmotion.ui.theme.FluxBackground
+import com.fahrixz.fluxmotion.ui.theme.FluxEmerald
+import com.fahrixz.fluxmotion.ui.theme.FluxEmeraldContainer
+import com.fahrixz.fluxmotion.ui.theme.FluxLavender
+import com.fahrixz.fluxmotion.ui.theme.FluxLavenderContainer
+import com.fahrixz.fluxmotion.ui.theme.FluxOutline
+import com.fahrixz.fluxmotion.ui.theme.FluxOutlineSubtle
+import com.fahrixz.fluxmotion.ui.theme.FluxRose
+import com.fahrixz.fluxmotion.ui.theme.FluxRoseContainer
+import com.fahrixz.fluxmotion.ui.theme.FluxSurface
+import com.fahrixz.fluxmotion.ui.theme.FluxSurfaceHigh
+import com.fahrixz.fluxmotion.ui.theme.FluxSurfaceLow
+import com.fahrixz.fluxmotion.ui.theme.FluxTextMuted
+import com.fahrixz.fluxmotion.ui.theme.FluxTextPrimary
+import com.fahrixz.fluxmotion.ui.theme.FluxTextSecondary
+import com.fahrixz.fluxmotion.ui.theme.FluxViolet
+import com.fahrixz.fluxmotion.ui.theme.JetBrainsMonoFontFamily
+
+@Composable
+fun HomeScreen(
+    viewModel: XmlImportViewModel,
+    onOpenSettings: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    val launchXmlPicker = rememberXmlFilePickerLauncher(
+        onBeforeLaunch = viewModel::onPickerLaunching,
+        onDocumentPicked = viewModel::onDocumentPicked,
+        onCancelled = viewModel::onPickerCancelled
+    )
+
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        containerColor = FluxBackground,
+        contentWindowInsets = WindowInsets.safeDrawing
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.radialGradient(
+                        colors = listOf(
+                            FluxViolet.copy(alpha = 0.14f),
+                            FluxBackground
+                        ),
+                        radius = 1200f
+                    )
+                )
+                .padding(innerPadding)
+        ) {
+            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                val isWideLayout = maxWidth >= 840.dp
+
+                if (isWideLayout) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 24.dp, vertical = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(20.dp)
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            BrandHeader(onOpenSettings = onOpenSettings)
+                            XmlImportCard(
+                                selectedFile = uiState.selectedFile,
+                                isLoading = uiState.isLoading,
+                                isRestoredFromSavedUri = uiState.isRestoredFromSavedUri,
+                                onPickXml = launchXmlPicker
+                            )
+                            ActionButtonsCard(
+                                canAnalyzeXml = uiState.canAnalyzeXml,
+                                isLoading = uiState.isLoading,
+                                onAnalyzeXml = viewModel::onAnalyzeXmlClicked,
+                                onConvertNotSupported = viewModel::onConvertNotSupportedClicked
+                            )
+                            StatusPanelCard(state = uiState)
+                        }
+
+                        Column(
+                            modifier = Modifier
+                                .weight(1.1f)
+                                .verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            ProjectInformationCard(
+                                selectedFile = uiState.selectedFile,
+                                status = uiState.status,
+                                projectInfo = uiState.projectInfo,
+                                hasAnalyzed = uiState.hasAnalyzed
+                            )
+                            ActivityLogCard(
+                                logs = uiState.activityLogs,
+                                onClearLogs = viewModel::clearActivityLogs
+                            )
+                        }
+                    }
+                } else {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState())
+                            .padding(horizontal = 16.dp, vertical = 16.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Column(
+                            modifier = Modifier.widthIn(max = 640.dp),
+                            verticalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            BrandHeader(onOpenSettings = onOpenSettings)
+
+                            XmlImportCard(
+                                selectedFile = uiState.selectedFile,
+                                isLoading = uiState.isLoading,
+                                isRestoredFromSavedUri = uiState.isRestoredFromSavedUri,
+                                onPickXml = launchXmlPicker
+                            )
+
+                            ActionButtonsCard(
+                                canAnalyzeXml = uiState.canAnalyzeXml,
+                                isLoading = uiState.isLoading,
+                                onAnalyzeXml = viewModel::onAnalyzeXmlClicked,
+                                onConvertNotSupported = viewModel::onConvertNotSupportedClicked
+                            )
+
+                            StatusPanelCard(state = uiState)
+
+                            ProjectInformationCard(
+                                selectedFile = uiState.selectedFile,
+                                status = uiState.status,
+                                projectInfo = uiState.projectInfo,
+                                hasAnalyzed = uiState.hasAnalyzed
+                            )
+
+                            ActivityLogCard(
+                                logs = uiState.activityLogs,
+                                onClearLogs = viewModel::clearActivityLogs
+                            )
+
+                            Spacer(modifier = Modifier.height(8.dp))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BrandHeader(
+    onOpenSettings: () -> Unit
+) {
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = FluxSurfaceLow,
+        border = BorderStroke(1.dp, FluxOutlineSubtle),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Image(
+                painter = painterResource(id = R.drawable.flux_motion_icon_1796196627926),
+                contentDescription = stringResource(R.string.cd_app_logo),
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .border(1.dp, FluxLavender.copy(alpha = 0.45f), RoundedCornerShape(14.dp))
+            )
+
+            Spacer(modifier = Modifier.width(14.dp))
+
+            Column(modifier = Modifier.weight(1f)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.app_name),
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = FluxTextPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Surface(
+                        color = FluxLavenderContainer,
+                        shape = RoundedCornerShape(6.dp),
+                        border = BorderStroke(1.dp, FluxOutline)
+                    ) {
+                        Text(
+                            text = "Stage 2",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = FluxLavender,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(2.dp))
+
+                Text(
+                    text = stringResource(R.string.app_tagline),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = FluxLavender,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            Spacer(modifier = Modifier.width(8.dp))
+
+            OutlinedButton(
+                onClick = onOpenSettings,
+                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(1.dp, FluxOutline),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+                modifier = Modifier
+                    .minimumInteractiveComponentSize()
+                    .testTag("settings_button")
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Settings,
+                    contentDescription = stringResource(R.string.cd_settings_button),
+                    tint = FluxLavender,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = stringResource(R.string.btn_settings),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = FluxTextPrimary
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun XmlImportCard(
+    selectedFile: SelectedXmlFile?,
+    isLoading: Boolean,
+    isRestoredFromSavedUri: Boolean,
+    onPickXml: () -> Unit
+) {
+    Card(
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = FluxSurface),
+        border = BorderStroke(1.dp, FluxOutlineSubtle),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("xml_import_card")
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                SectionTitleRow(
+                    icon = Icons.Default.Code,
+                    title = stringResource(R.string.section_xml_import)
+                )
+                if (selectedFile != null) {
+                    StatusPill(
+                        text = if (selectedFile.isPersistedPermission) {
+                            stringResource(R.string.value_uri_persisted)
+                        } else {
+                            stringResource(R.string.value_uri_temporary)
+                        },
+                        textColor = if (selectedFile.isPersistedPermission) FluxEmerald else FluxLavender,
+                        containerColor = if (selectedFile.isPersistedPermission) FluxEmeraldContainer else FluxLavenderContainer
+                    )
+                }
+            }
+
+            Button(
+                onClick = onPickXml,
+                enabled = !isLoading,
+                shape = RoundedCornerShape(14.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = FluxViolet,
+                    contentColor = FluxTextPrimary,
+                    disabledContainerColor = FluxViolet.copy(alpha = 0.4f)
+                ),
+                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 15.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .minimumInteractiveComponentSize()
+                    .testTag("pick_xml_button")
+            ) {
+                Icon(
+                    imageVector = Icons.Default.FileOpen,
+                    contentDescription = stringResource(R.string.cd_pick_xml_icon),
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(modifier = Modifier.width(10.dp))
+                Text(
+                    text = stringResource(R.string.btn_pick_xml),
+                    style = MaterialTheme.typography.labelLarge
+                )
+            }
+
+            if (selectedFile == null) {
+                Surface(
+                    shape = MaterialTheme.shapes.medium,
+                    color = FluxSurfaceLow,
+                    border = BorderStroke(1.dp, FluxOutlineSubtle),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(42.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(FluxLavenderContainer),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.FolderOpen,
+                                contentDescription = null,
+                                tint = FluxLavender,
+                                modifier = Modifier.size(22.dp)
+                            )
+                        }
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = stringResource(R.string.label_no_file_title),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = FluxTextPrimary
+                            )
+                            Text(
+                                text = stringResource(R.string.label_no_file_subtitle),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = FluxTextSecondary
+                            )
+                        }
+                    }
+                }
+            } else {
+                Surface(
+                    shape = MaterialTheme.shapes.medium,
+                    color = FluxSurfaceLow,
+                    border = BorderStroke(1.dp, FluxOutline),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        MetadataRow(
+                            label = stringResource(R.string.label_file_name),
+                            value = selectedFile.name,
+                            isMono = true
+                        )
+                        HorizontalDivider(color = FluxOutlineSubtle)
+                        MetadataRow(
+                            label = stringResource(R.string.label_file_size),
+                            value = XmlFileMetadataReader.formatFileSize(selectedFile.sizeBytes),
+                            isMono = true
+                        )
+                        HorizontalDivider(color = FluxOutlineSubtle)
+                        MetadataRow(
+                            label = stringResource(R.string.label_mime_type),
+                            value = selectedFile.mimeType ?: stringResource(R.string.value_mime_unknown),
+                            isMono = true
+                        )
+                        val modifiedLabel = XmlFileMetadataReader.formatLastModified(selectedFile.lastModified)
+                        if (modifiedLabel != null) {
+                            HorizontalDivider(color = FluxOutlineSubtle)
+                            MetadataRow(
+                                label = "Terakhir Diubah",
+                                value = modifiedLabel,
+                                isMono = true
+                            )
+                        }
+                        if (isRestoredFromSavedUri) {
+                            HorizontalDivider(color = FluxOutlineSubtle)
+                            Text(
+                                text = "Dipulihkan otomatis dari izin URI tersimpan.",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = FluxLavender
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ActionButtonsCard(
+    canAnalyzeXml: Boolean,
+    isLoading: Boolean,
+    onAnalyzeXml: () -> Unit,
+    onConvertNotSupported: () -> Unit
+) {
+    Card(
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = FluxSurface),
+        border = BorderStroke(1.dp, FluxOutlineSubtle),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Button(
+                onClick = onAnalyzeXml,
+                enabled = canAnalyzeXml,
+                shape = RoundedCornerShape(14.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = FluxLavender,
+                    contentColor = FluxBackground,
+                    disabledContainerColor = FluxSurfaceHigh,
+                    disabledContentColor = FluxTextMuted
+                ),
+                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 14.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .minimumInteractiveComponentSize()
+                    .testTag("analyze_xml_button")
+            ) {
+                if (isLoading) {
+                    CircularProgressIndicator(
+                        color = FluxLavender,
+                        strokeWidth = 2.dp,
+                        modifier = Modifier.size(18.dp)
+                    )
+                } else {
+                    Icon(
+                        imageVector = Icons.Default.Analytics,
+                        contentDescription = stringResource(R.string.cd_analyze_xml_icon),
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+                Spacer(modifier = Modifier.width(10.dp))
+                Text(
+                    text = stringResource(R.string.btn_analyze_xml),
+                    style = MaterialTheme.typography.labelLarge
+                )
+            }
+
+            OutlinedButton(
+                onClick = onConvertNotSupported,
+                enabled = false,
+                shape = RoundedCornerShape(14.dp),
+                border = BorderStroke(1.dp, FluxOutlineSubtle),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    disabledContainerColor = FluxSurfaceLow,
+                    disabledContentColor = FluxTextMuted
+                ),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 13.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .minimumInteractiveComponentSize()
+                    .testTag("convert_button")
+            ) {
+                Icon(
+                    imageVector = Icons.Default.MovieCreation,
+                    contentDescription = stringResource(R.string.cd_convert_icon),
+                    tint = FluxTextMuted,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(10.dp))
+                Text(
+                    text = stringResource(R.string.btn_convert_capcut),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = FluxTextMuted
+                )
+                Spacer(modifier = Modifier.weight(1f))
+                StatusPill(
+                    text = stringResource(R.string.badge_unsupported),
+                    textColor = FluxAmber,
+                    containerColor = FluxAmberContainer
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun StatusPanelCard(
+    state: XmlImportState
+) {
+    val (accentColor, containerColor, statusIcon) = when (state.status) {
+        XmlImportStatus.NO_FILE -> Triple(FluxTextSecondary, FluxSurfaceHigh, Icons.Default.Info)
+        XmlImportStatus.PICKING_FILE,
+        XmlImportStatus.READING_FILE -> Triple(FluxLavender, FluxLavenderContainer, Icons.Default.HourglassTop)
+        XmlImportStatus.VALIDATION_SUCCESS -> Triple(FluxEmerald, FluxEmeraldContainer, Icons.Default.CheckCircle)
+        XmlImportStatus.UNRECOGNIZED_FORMAT -> Triple(FluxAmber, FluxAmberContainer, Icons.Default.WarningAmber)
+        XmlImportStatus.INVALID_XML,
+        XmlImportStatus.READ_FAILED -> Triple(FluxRose, FluxRoseContainer, Icons.Default.ErrorOutline)
+    }
+
+    Card(
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = FluxSurface),
+        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.4f)),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("status_panel_card")
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                SectionTitleRow(
+                    icon = statusIcon,
+                    title = stringResource(R.string.section_status_panel),
+                    iconTint = accentColor
+                )
+
+                StatusPill(
+                    text = state.status.label,
+                    textColor = accentColor,
+                    containerColor = containerColor
+                )
+            }
+
+            if (state.isLoading) {
+                LinearProgressIndicator(
+                    color = FluxViolet,
+                    trackColor = FluxSurfaceHigh,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(6.dp)
+                        .clip(RoundedCornerShape(3.dp))
+                        .testTag("loading_indicator")
+                )
+            } else {
+                val progressValue = when (state.status) {
+                    XmlImportStatus.VALIDATION_SUCCESS -> 1f
+                    else -> 0f
+                }
+                LinearProgressIndicator(
+                    progress = { progressValue },
+                    color = accentColor,
+                    trackColor = FluxSurfaceHigh,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(6.dp)
+                        .clip(RoundedCornerShape(3.dp))
+                )
+            }
+
+            Surface(
+                shape = MaterialTheme.shapes.medium,
+                color = containerColor.copy(alpha = 0.45f),
+                border = BorderStroke(1.dp, accentColor.copy(alpha = 0.28f)),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier.padding(12.dp),
+                    verticalAlignment = Alignment.Top,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .padding(top = 4.dp)
+                            .size(8.dp)
+                            .clip(CircleShape)
+                            .background(accentColor)
+                    )
+                    Text(
+                        text = state.errorMessage ?: state.statusDetail,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = FluxTextPrimary
+                    )
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ProjectInformationCard(
+    selectedFile: SelectedXmlFile?,
+    status: XmlImportStatus,
+    projectInfo: ImportedProjectInfo?,
+    hasAnalyzed: Boolean
+) {
+    val notDetected = stringResource(R.string.value_not_detected)
+    val validationDisplay = selectedFile?.validationMessage ?: status.label
+
+    val validationAccent = when (status) {
+        XmlImportStatus.VALIDATION_SUCCESS -> FluxEmerald
+        XmlImportStatus.UNRECOGNIZED_FORMAT -> FluxAmber
+        XmlImportStatus.INVALID_XML,
+        XmlImportStatus.READ_FAILED -> FluxRose
+        else -> FluxTextSecondary
+    }
+
+    Card(
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = FluxSurface),
+        border = BorderStroke(1.dp, FluxOutlineSubtle),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("project_info_card")
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                SectionTitleRow(
+                    icon = Icons.Default.AutoAwesomeMotion,
+                    title = stringResource(R.string.section_project_info)
+                )
+                projectInfo?.rootTagName?.let { rootTag ->
+                    StatusPill(
+                        text = "<$rootTag>",
+                        textColor = FluxLavender,
+                        containerColor = FluxLavenderContainer
+                    )
+                }
+            }
+
+            // Nama Project & Status Validasi
+            Surface(
+                shape = MaterialTheme.shapes.medium,
+                color = FluxSurfaceLow,
+                border = BorderStroke(1.dp, FluxOutlineSubtle),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    MetadataRow(
+                        label = stringResource(R.string.label_project_name),
+                        value = projectInfo?.projectName ?: notDetected,
+                        isMono = false
+                    )
+                    HorizontalDivider(color = FluxOutlineSubtle)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = stringResource(R.string.label_validation_status),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = FluxTextMuted
+                        )
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Text(
+                            text = validationDisplay,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = validationAccent,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+
+            // Grid Metrics: Layer, Duration, Canvas
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    MetricTile(
+                        icon = Icons.Default.Layers,
+                        label = stringResource(R.string.metric_layers),
+                        value = projectInfo?.layerCount?.toString() ?: notDetected,
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("metric_layers")
+                    )
+                    MetricTile(
+                        icon = Icons.Default.Schedule,
+                        label = stringResource(R.string.metric_duration),
+                        value = projectInfo?.durationMs?.let { FormatUtils.formatDurationMs(it) }
+                            ?: notDetected,
+                        footnote = if (projectInfo?.isDurationDerived == true) {
+                            stringResource(R.string.label_duration_derived)
+                        } else null,
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("metric_duration")
+                    )
+                }
+
+                val canvasValue = if (projectInfo?.canvasWidth != null && projectInfo.canvasHeight != null) {
+                    "${projectInfo.canvasWidth} × ${projectInfo.canvasHeight} px"
+                } else {
+                    notDetected
+                }
+
+                MetricTile(
+                    icon = Icons.Default.AspectRatio,
+                    label = stringResource(R.string.metric_canvas),
+                    value = canvasValue,
+                    footnote = projectInfo?.fps?.let { "$it fps" },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("metric_canvas")
+                )
+            }
+
+            // Warnings from initial analysis
+            AnimatedVisibility(visible = hasAnalyzed && (projectInfo?.warnings?.isNotEmpty() == true)) {
+                Surface(
+                    shape = MaterialTheme.shapes.medium,
+                    color = FluxAmberContainer.copy(alpha = 0.55f),
+                    border = BorderStroke(1.dp, FluxAmber.copy(alpha = 0.45f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        projectInfo?.warnings?.forEach { warning ->
+                            Row(
+                                verticalAlignment = Alignment.Top,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.WarningAmber,
+                                    contentDescription = null,
+                                    tint = FluxAmber,
+                                    modifier = Modifier
+                                        .padding(top = 2.dp)
+                                        .size(15.dp)
+                                )
+                                Text(
+                                    text = warning,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = FluxTextPrimary
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Layer Breakdown & Preview once analyzed
+            if (hasAnalyzed && projectInfo != null && projectInfo.layers.isNotEmpty()) {
+                val typeCounts = projectInfo.layers.groupingBy { it.type }.eachCount()
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    typeCounts.entries.forEach { (type, count) ->
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = FluxSurfaceHigh,
+                            border = BorderStroke(1.dp, FluxOutlineSubtle)
+                        ) {
+                            Text(
+                                text = "${type.displayLabel}: $count",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = FluxTextSecondary,
+                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp)
+                            )
+                        }
+                    }
+                }
+
+                HorizontalDivider(color = FluxOutlineSubtle)
+                Text(
+                    text = stringResource(R.string.section_layer_breakdown),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = FluxTextSecondary
+                )
+
+                val visibleLayers = projectInfo.layers.take(20)
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    visibleLayers.forEach { layer ->
+                        LayerItemRow(layer = layer)
+                    }
+                    if (projectInfo.layers.size > visibleLayers.size) {
+                        Text(
+                            text = stringResource(
+                                R.string.label_more_layers,
+                                projectInfo.layers.size - visibleLayers.size
+                            ),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = FluxLavender
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MetricTile(
+    icon: ImageVector,
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+    footnote: String? = null
+) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = FluxSurfaceLow,
+        border = BorderStroke(1.dp, FluxOutlineSubtle),
+        modifier = modifier
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = FluxLavender,
+                    modifier = Modifier.size(15.dp)
+                )
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = FluxTextMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            Text(
+                text = value,
+                style = MaterialTheme.typography.titleSmall.copy(
+                    fontFamily = JetBrainsMonoFontFamily,
+                    fontWeight = FontWeight.SemiBold
+                ),
+                color = FluxTextPrimary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (footnote != null) {
+                Text(
+                    text = footnote,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = FluxLavender,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun LayerItemRow(layer: MotionLayer) {
+    val indentDp = (layer.depth.coerceAtMost(3) * 12).dp
+    Surface(
+        shape = RoundedCornerShape(10.dp),
+        color = FluxSurfaceLow,
+        border = BorderStroke(1.dp, FluxOutlineSubtle),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = indentDp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(32.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(FluxLavenderContainer),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = layerTypeIcon(layer.type),
+                    contentDescription = layer.type.displayLabel,
+                    tint = FluxLavender,
+                    modifier = Modifier.size(17.dp)
+                )
+            }
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        text = layer.label,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = FluxTextPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
+                    if (layer.isHidden) {
+                        Icon(
+                            imageVector = Icons.Default.VisibilityOff,
+                            contentDescription = "Disembunyikan",
+                            tint = FluxTextMuted,
+                            modifier = Modifier.size(14.dp)
+                        )
+                    }
+                    if (layer.isMask) {
+                        StatusPill(
+                            text = "Mask",
+                            textColor = FluxAmber,
+                            containerColor = FluxAmberContainer
+                        )
+                    }
+                }
+
+                val detailParts = buildList {
+                    add(layer.type.displayLabel)
+                    layer.timeline?.let {
+                        add(FormatUtils.formatTimelineShort(it.startMs, it.endMs))
+                    }
+                    if (layer.keyframeCount > 0) add("${layer.keyframeCount} KF")
+                    if (layer.effectCount > 0) add("${layer.effectCount} Efek")
+                }
+
+                Text(
+                    text = detailParts.joinToString(" · "),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = FluxTextMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ActivityLogCard(
+    logs: List<ActivityLogEntry>,
+    onClearLogs: () -> Unit
+) {
+    Card(
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = FluxSurface),
+        border = BorderStroke(1.dp, FluxOutlineSubtle),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("activity_log_card")
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                SectionTitleRow(
+                    icon = Icons.Default.Terminal,
+                    title = stringResource(R.string.section_activity_log)
+                )
+                TextButton(
+                    onClick = onClearLogs,
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                    modifier = Modifier
+                        .minimumInteractiveComponentSize()
+                        .testTag("clear_log_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.DeleteSweep,
+                        contentDescription = null,
+                        tint = FluxLavender,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = stringResource(R.string.btn_clear_log),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = FluxLavender
+                    )
+                }
+            }
+
+            Surface(
+                shape = MaterialTheme.shapes.medium,
+                color = FluxBackground,
+                border = BorderStroke(1.dp, FluxOutlineSubtle),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 96.dp, max = 230.dp)
+            ) {
+                if (logs.isEmpty()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        contentAlignment = Alignment.CenterStart
+                    ) {
+                        Text(
+                            text = stringResource(R.string.label_empty_log),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = FluxTextMuted
+                        )
+                    }
+                } else {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .verticalScroll(rememberScrollState())
+                            .padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        logs.asReversed().forEach { entry ->
+                            LogEntryLine(entry = entry)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LogEntryLine(entry: ActivityLogEntry) {
+    val levelColor = when (entry.level) {
+        LogLevel.INFO -> FluxLavender
+        LogLevel.SUCCESS -> FluxEmerald
+        LogLevel.WARNING -> FluxAmber
+        LogLevel.ERROR -> FluxRose
+    }
+    val levelTag = when (entry.level) {
+        LogLevel.INFO -> "INFO"
+        LogLevel.SUCCESS -> "OK"
+        LogLevel.WARNING -> "WARN"
+        LogLevel.ERROR -> "ERR"
+    }
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.Top
+    ) {
+        Text(
+            text = entry.timestamp,
+            style = MaterialTheme.typography.labelSmall,
+            color = FluxTextMuted
+        )
+        Text(
+            text = "[$levelTag]",
+            style = MaterialTheme.typography.labelSmall,
+            color = levelColor
+        )
+        Text(
+            text = "${entry.source}: ${entry.message}",
+            style = MaterialTheme.typography.bodySmall.copy(fontFamily = JetBrainsMonoFontFamily),
+            color = FluxTextSecondary,
+            modifier = Modifier.weight(1f)
+        )
+    }
+}
+
+@Composable
+private fun SectionTitleRow(
+    icon: ImageVector,
+    title: String,
+    iconTint: Color = FluxLavender
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = iconTint,
+            modifier = Modifier.size(18.dp)
+        )
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleMedium,
+            color = FluxTextPrimary
+        )
+    }
+}
+
+@Composable
+private fun MetadataRow(
+    label: String,
+    value: String,
+    isMono: Boolean
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            color = FluxTextMuted
+        )
+        Spacer(modifier = Modifier.width(12.dp))
+        Text(
+            text = value,
+            style = if (isMono) {
+                MaterialTheme.typography.labelSmall.copy(color = FluxTextPrimary)
+            } else {
+                MaterialTheme.typography.bodySmall.copy(color = FluxTextPrimary)
+            },
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
+private fun StatusPill(
+    text: String,
+    textColor: Color,
+    containerColor: Color
+) {
+    Surface(
+        color = containerColor,
+        shape = RoundedCornerShape(6.dp),
+        border = BorderStroke(1.dp, textColor.copy(alpha = 0.35f))
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelSmall,
+            color = textColor,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+        )
+    }
+}
+
+private fun layerTypeIcon(type: LayerType): ImageVector {
+    return when (type) {
+        LayerType.SHAPE -> Icons.Default.ShapeLine
+        LayerType.VECTOR -> Icons.Default.Polyline
+        LayerType.MEDIA -> Icons.Default.PhotoLibrary
+        LayerType.TEXT -> Icons.AutoMirrored.Filled.TextSnippet
+        LayerType.AUDIO -> Icons.Default.Audiotrack
+        LayerType.NULL_OBJECT -> Icons.Default.Transform
+        LayerType.CAMERA -> Icons.Default.Videocam
+        LayerType.EMBEDDED_SCENE -> Icons.Default.Layers
+        LayerType.UNKNOWN -> Icons.Default.AutoAwesomeMotion
+    }
+}

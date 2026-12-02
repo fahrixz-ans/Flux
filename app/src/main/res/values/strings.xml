@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Flux Motion</string>
+    <string name="app_tagline">Move Your Motion. Keep It Editable.</string>
+
+    <!-- Halaman Utama & Aksi -->
+    <string name="btn_pick_xml">Pilih XML Alight Motion</string>
+    <string name="btn_analyze_xml">Analisis XML</string>
+    <string name="btn_convert_capcut">Convert ke CapCut</string>
+    <string name="btn_settings">Pengaturan</string>
+    <string name="btn_clear_log">Bersihkan Log</string>
+    <string name="btn_back">Kembali</string>
+
+    <!-- XML Import Card -->
+    <string name="section_xml_import">Impor XML Alight Motion</string>
+    <string name="label_no_file_title">Belum ada file</string>
+    <string name="label_no_file_subtitle">Pilih file XML Alight Motion dari Download, Documents, atau penyedia dokumen lainnya melalui Storage Access Framework (SAF).</string>
+    <string name="label_file_name">Nama File</string>
+    <string name="label_file_size">Ukuran File</string>
+    <string name="label_mime_type">MIME Type</string>
+    <string name="label_uri_access">Akses URI</string>
+    <string name="value_not_detected">Belum terdeteksi</string>
+    <string name="value_mime_unknown">Tidak diketahui</string>
+    <string name="value_uri_persisted">Tersimpan (Persistable)</string>
+    <string name="value_uri_temporary">Sementara</string>
+
+    <!-- Project Information Card -->
+    <string name="section_project_info">Informasi Project</string>
+    <string name="label_project_name">Nama Project</string>
+    <string name="metric_layers">Jumlah Layer</string>
+    <string name="metric_duration">Durasi</string>
+    <string name="metric_canvas">Ukuran Canvas</string>
+    <string name="label_validation_status">Status Validasi</string>
+    <string name="section_layer_breakdown">Daftar Layer Terdeteksi</string>
+    <string name="label_more_layers">+%1$d layer lainnya</string>
+    <string name="label_duration_derived">Estimasi dari timeline layer</string>
+
+    <!-- Status Panel & Log -->
+    <string name="section_status_panel">Status Proses</string>
+    <string name="section_activity_log">Log Aktivitas</string>
+    <string name="label_empty_log">Belum ada aktivitas tercatat.</string>
+    <string name="badge_unsupported">Belum didukung</string>
+    <string name="badge_phase1_ready">Aktif</string>
+
+    <!-- Pengaturan -->
+    <string name="settings_title">Pengaturan</string>
+    <string name="settings_subtitle">Konfigurasi modul Flux Motion &amp; status kesiapan tahap berikutnya</string>
+    <string name="settings_section_storage">Akses Berkas &amp; Keamanan</string>
+    <string name="settings_section_capcut">Integrasi Draft CapCut</string>
+    <string name="settings_section_shizuku">Akses Sistem &amp; Shizuku</string>
+    <string name="settings_section_pipeline">Peta Jalan Modul Konversi</string>
+    <string name="settings_section_about">Tentang Aplikasi</string>
+
+    <!-- Content Descriptions -->
+    <string name="cd_app_logo">Logo Flux Motion</string>
+    <string name="cd_settings_button">Buka halaman Pengaturan</string>
+    <string name="cd_back_button">Kembali ke halaman utama</string>
+    <string name="cd_pick_xml_icon">Ikon pilih berkas XML</string>
+    <string name="cd_analyze_xml_icon">Ikon analisis XML</string>
+    <string name="cd_convert_icon">Ikon konversi ke CapCut</string>
+</resources>
