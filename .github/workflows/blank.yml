@@ -29,7 +29,7 @@ jobs:
           log-accepted-android-sdk-licenses: 'false'
           packages: 'platform-tools platforms;android-36.1 build-tools;36.0.0'
 
-      - name: 3b. Sync Android SDK Env & Prepare Debug Keystore
+      - name: 3b. Sync Android SDK Env & Debug Keystore
         shell: bash
         run: |
           set -euo pipefail
@@ -45,22 +45,15 @@ jobs:
           echo "$SDK_DIR/build-tools/36.0.0" >> "$GITHUB_PATH"
 
           if [ ! -f debug.keystore ]; then
-            if [ -f debug.keystore.base64 ]; then
-              base64 -d debug.keystore.base64 > debug.keystore
-              echo "debug.keystore berhasil didekode dari debug.keystore.base64."
-            else
-              echo "debug.keystore.base64 tidak ada; membuat debug.keystore sementara via keytool..."
-              keytool -genkeypair -noprompt \
-                -keystore debug.keystore \
-                -storepass android \
-                -alias androiddebugkey \
-                -keypass android \
-                -keyalg RSA \
-                -keysize 2048 \
-                -validity 10000 \
-                -dname "CN=Android Debug,O=Android,C=US"
-              echo "debug.keystore sementara berhasil dibuat."
-            fi
+            keytool -genkeypair -noprompt \
+              -keystore debug.keystore \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
           fi
 
       - name: 4. Validasi Environment & Android SDK (Test A)
