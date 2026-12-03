@@ -235,12 +235,24 @@ class ExampleRobolectricTest {
         }
         composeTestRule.waitForIdle()
 
-        composeTestRule.onNodeWithTag("preview_viewport_card").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("preview_playback_controls").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("open_export_dialog_button").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("preview_tab_audio").performClick()
+        composeTestRule.onNodeWithTag("preview_viewport_card")
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithTag("open_export_dialog_button")
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithTag("preview_playback_controls")
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithTag("preview_tab_audio")
+            .performScrollTo()
+            .performClick()
         composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithTag("audio_timeline_section").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("audio_timeline_section")
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithTag("add_audio_saf_button")
+            .performScrollTo()
+            .assertIsDisplayed()
 
         assertEquals(
             "demo_clip_audio.m4a",
@@ -254,8 +266,10 @@ class ExampleRobolectricTest {
             FluxMotionTheme {
                 AudioExtractorScreen(
                     state = AudioExtractionUiState(
+                        sourceUri = Uri.parse("content://media/external/video/media/42"),
                         sourceFileName = "sample_video.mp4",
                         sourceSizeBytes = 2_048_000L,
+                        sourceMimeType = "video/mp4",
                         outputFileName = "sample_video_audio.m4a"
                     ),
                     hasActiveProject = true,
@@ -273,7 +287,11 @@ class ExampleRobolectricTest {
         }
         composeTestRule.waitForIdle()
 
-        composeTestRule.onNodeWithTag("pick_video_for_audio_button").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("start_audio_extraction_button").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("pick_video_for_audio_button")
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithTag("start_audio_extract_button")
+            .performScrollTo()
+            .assertIsDisplayed()
     }
 }
