@@ -1,8 +1,11 @@
 package com.fahrixz.fluxmotion.ui
 
 import com.fahrixz.fluxmotion.model.ActivityLogEntry
+import com.fahrixz.fluxmotion.model.LayerType
 import com.fahrixz.fluxmotion.model.MotionLayer
+import com.fahrixz.fluxmotion.model.ParseStatus
 import com.fahrixz.fluxmotion.model.PipelineCapability
+import com.fahrixz.fluxmotion.model.ProjectTimeline
 import com.fahrixz.fluxmotion.model.SelectedXmlFile
 import com.fahrixz.fluxmotion.shizuku.ShizukuManager
 import com.fahrixz.fluxmotion.shizuku.ShizukuStatusSnapshot
@@ -29,7 +32,10 @@ data class ImportedProjectInfo(
     val totalKeyframes: Int?,
     val totalEffects: Int?,
     val layers: List<MotionLayer>,
-    val warnings: List<String>
+    val warnings: List<String>,
+    val parseStatus: ParseStatus = ParseStatus.PARSED,
+    val sourceAppVersion: String? = null,
+    val layerTypeCounts: Map<LayerType, Int> = emptyMap()
 )
 
 data class XmlImportState(
@@ -41,10 +47,14 @@ data class XmlImportState(
     val hasAnalyzed: Boolean = false,
     val isRestoredFromSavedUri: Boolean = false,
     val projectInfo: ImportedProjectInfo? = null,
+    val projectTimeline: ProjectTimeline? = null,
     val activityLogs: List<ActivityLogEntry> = emptyList(),
     val capabilities: List<PipelineCapability> = emptyList(),
     val shizukuStatus: ShizukuStatusSnapshot = ShizukuManager().checkStatus()
 ) {
     val canAnalyzeXml: Boolean
         get() = !isLoading && selectedFile?.isValidXml == true
+
+    val canOpenTimelineAnalyzer: Boolean
+        get() = !isLoading && hasAnalyzed && projectTimeline != null
 }

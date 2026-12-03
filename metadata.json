@@ -1,6 +1,6 @@
 {
-  "name": "Flux Motion",
-  "description": "Motion project converter untuk membaca dan menganalisis file XML Alight Motion serta mempersiapkan konversi ke draft CapCut yang editable.",
+  "name": "AM2DPC",
+  "description": "Android application for analyzing Alight Motion XML projects and reconstructing their timeline structure as preparation for creating editable CapCut draft projects.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

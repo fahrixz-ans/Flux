@@ -16,7 +16,7 @@ import com.fahrixz.fluxmotion.model.ActivityLogEntry
 import com.fahrixz.fluxmotion.model.LogLevel
 import com.fahrixz.fluxmotion.model.SelectedXmlFile
 import com.fahrixz.fluxmotion.parser.AlightMotionXmlParser
-import com.fahrixz.fluxmotion.parser.XmlParseResult
+import com.fahrixz.fluxmotion.parser.DetailedXmlParseResult
 import com.fahrixz.fluxmotion.shizuku.ShizukuManager
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -74,7 +74,7 @@ class XmlImportViewModel(
                 createLog(
                     level = LogLevel.INFO,
                     source = "System",
-                    message = "Flux Motion Stage 2 siap. Impor XML dilakukan lokal melalui SAF."
+                    message = "AM2DPC Stage 3 siap. Impor XML melalui SAF serta parser & rekonstruksi timeline lokal aktif."
                 )
             )
         )
@@ -138,7 +138,8 @@ class XmlImportViewModel(
                     isLoading = true,
                     errorMessage = null,
                     hasAnalyzed = false,
-                    projectInfo = null
+                    projectInfo = null,
+                    projectTimeline = null
                 )
             }
             importAndValidateUri(uri = uri, isRestoreAttempt = false)
@@ -197,7 +198,8 @@ class XmlImportViewModel(
                         isLoading = false,
                         hasAnalyzed = false,
                         isRestoredFromSavedUri = isRestoreAttempt,
-                        projectInfo = null
+                        projectInfo = null,
+                        projectTimeline = null
                     )
                 }
             }
@@ -228,7 +230,8 @@ class XmlImportViewModel(
                         isLoading = false,
                         hasAnalyzed = false,
                         isRestoredFromSavedUri = isRestoreAttempt,
-                        projectInfo = null
+                        projectInfo = null,
+                        projectTimeline = null
                     )
                 }
             }
@@ -259,7 +262,8 @@ class XmlImportViewModel(
                         isLoading = false,
                         hasAnalyzed = false,
                         isRestoredFromSavedUri = isRestoreAttempt,
-                        projectInfo = null
+                        projectInfo = null,
+                        projectTimeline = null
                     )
                 }
             }
@@ -298,7 +302,8 @@ class XmlImportViewModel(
                         isLoading = false,
                         hasAnalyzed = false,
                         isRestoredFromSavedUri = false,
-                        projectInfo = null
+                        projectInfo = null,
+                        projectTimeline = null
                     )
                 }
             }
@@ -320,23 +325,23 @@ class XmlImportViewModel(
             _uiState.update { state ->
                 state.copy(
                     status = XmlImportStatus.READING_FILE,
-                    statusDetail = "Menjalankan analisis awal struktur project Alight Motion...",
+                    statusDetail = "Memparsing XML Alight Motion & merekonstruksi struktur timeline...",
                     isLoading = true,
                     errorMessage = null
                 )
             }
-            appendLog(LogLevel.INFO, "Analyzer", "Memulai analisis awal XML untuk ${currentFile.name}.")
+            appendLog(LogLevel.INFO, "Analyzer", "Memulai parsing penuh & rekonstruksi timeline untuk ${currentFile.name}.")
 
             val parseOutcome = withContext(ioDispatcher) {
                 runCatching {
                     contentResolver.openInputStream(currentFile.uri)?.use { stream ->
-                        xmlParser.parse(stream, fallbackTitle = null)
-                    } ?: XmlParseResult.Error(
+                        xmlParser.parseDetailed(stream, fallbackTitle = null)
+                    } ?: DetailedXmlParseResult.Error(
                         reason = "Gagal membuka berkas",
                         detail = "Aliran berkas tidak tersedia atau izin akses telah berakhir."
                     )
                 }.getOrElse { throwable ->
-                    XmlParseResult.Error(
+                    DetailedXmlParseResult.Error(
                         reason = "Gagal membaca file XML",
                         detail = throwable.message ?: "Terjadi kesalahan saat membaca berkas."
                     )
@@ -344,47 +349,72 @@ class XmlImportViewModel(
             }
 
             when (parseOutcome) {
-                is XmlParseResult.Success -> {
+                is DetailedXmlParseResult.Success -> {
                     val project = parseOutcome.project
+                    val timeline = parseOutcome.timeline
                     val info = ImportedProjectInfo(
-                        projectName = project.title,
-                        rootTagName = project.rootTagName,
-                        layerCount = project.layerCount,
-                        durationMs = project.durationMs,
-                        isDurationDerived = project.isDurationDerived,
-                        canvasWidth = project.canvasSize?.width,
-                        canvasHeight = project.canvasSize?.height,
-                        fps = project.fps,
-                        totalKeyframes = project.totalKeyframes,
-                        totalEffects = project.totalEffects,
+                        projectName = timeline.title,
+                        rootTagName = timeline.rootTagName,
+                        layerCount = timeline.totalLayers,
+                        durationMs = timeline.durationMs,
+                        isDurationDerived = timeline.isDurationDerived,
+                        canvasWidth = timeline.canvasSize?.width,
+                        canvasHeight = timeline.canvasSize?.height,
+                        fps = timeline.fps,
+                        totalKeyframes = timeline.totalKeyframes,
+                        totalEffects = timeline.totalEffects,
                         layers = project.layers,
-                        warnings = parseOutcome.warnings
+                        warnings = timeline.warnings,
+                        parseStatus = timeline.parseStatus,
+                        sourceAppVersion = timeline.sourceAppVersion,
+                        layerTypeCounts = timeline.layerTypeCounts()
                     )
 
                     appendLog(
                         LogLevel.SUCCESS,
-                        "Analyzer",
-                        "Analisis awal selesai: nama=${project.title ?: "Belum terdeteksi"}, " +
-                            "layer=${project.layerCount}, durasi=${FormatUtils.formatDurationMs(project.durationMs)}, " +
-                            "canvas=${project.canvasSize?.formatted ?: "Belum terdeteksi"}."
+                        "Timeline",
+                        "Rekonstruksi selesai (${timeline.parseStatus.label}): nama=${timeline.title ?: "Belum terdeteksi"}, " +
+                            "layer=${timeline.totalLayers}, track=${timeline.tracks.size}, " +
+                            "overlap=${timeline.overlaps.size}, keyframe=${timeline.totalKeyframes}, " +
+                            "efek=${timeline.totalEffects}, media=${timeline.mediaReferences.size}."
                     )
-                    parseOutcome.warnings.forEach { warning ->
+                    timeline.warnings.forEach { warning ->
                         appendLog(LogLevel.WARNING, "Analyzer", warning)
                     }
 
                     _uiState.update { state ->
                         state.copy(
                             status = XmlImportStatus.VALIDATION_SUCCESS,
-                            statusDetail = "Analisis awal selesai (${project.layerCount} layer terdeteksi). Siap untuk Stage 3.",
+                            statusDetail = "Rekonstruksi timeline selesai (${timeline.totalLayers} layer, status: ${timeline.parseStatus.label}). Buka Timeline Analyzer untuk melihat detail.",
                             isLoading = false,
                             hasAnalyzed = true,
                             errorMessage = null,
-                            projectInfo = info
+                            projectInfo = info,
+                            projectTimeline = timeline
                         )
                     }
                 }
 
-                is XmlParseResult.Error -> {
+                is DetailedXmlParseResult.Unsupported -> {
+                    appendLog(
+                        LogLevel.WARNING,
+                        "Analyzer",
+                        "${parseOutcome.reason}: ${parseOutcome.detail}"
+                    )
+                    _uiState.update { state ->
+                        state.copy(
+                            status = XmlImportStatus.UNRECOGNIZED_FORMAT,
+                            statusDetail = parseOutcome.detail,
+                            errorMessage = parseOutcome.reason,
+                            isLoading = false,
+                            hasAnalyzed = false,
+                            projectInfo = null,
+                            projectTimeline = null
+                        )
+                    }
+                }
+
+                is DetailedXmlParseResult.Error -> {
                     appendLog(
                         LogLevel.ERROR,
                         "Analyzer",
@@ -393,11 +423,12 @@ class XmlImportViewModel(
                     _uiState.update { state ->
                         state.copy(
                             status = XmlImportStatus.READ_FAILED,
-                            statusDetail = "Gagal menganalisis berkas XML. Pastikan file masih tersedia.",
-                            errorMessage = parseOutcome.reason,
+                            statusDetail = "Gagal menganalisis berkas XML. Pastikan file valid dan masih tersedia.",
+                            errorMessage = "${parseOutcome.reason}: ${parseOutcome.detail}",
                             isLoading = false,
                             hasAnalyzed = false,
-                            projectInfo = null
+                            projectInfo = null,
+                            projectTimeline = null
                         )
                     }
                 }
@@ -409,7 +440,7 @@ class XmlImportViewModel(
         appendLog(
             LogLevel.WARNING,
             "Converter",
-            "Convert ke CapCut belum didukung pada Stage 2. Fokus tahap ini adalah pemilihan, validasi, dan impor XML."
+            "Convert ke CapCut belum didukung pada Stage 3 (AM2DPC). Fokus tahap ini adalah XML Parser & Timeline Reconstruction."
         )
     }
 

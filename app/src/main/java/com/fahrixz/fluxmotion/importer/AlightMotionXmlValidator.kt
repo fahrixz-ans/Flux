@@ -218,7 +218,7 @@ class AlightMotionXmlValidator(
                 }
 
                 XmlPullParser.START_TAG -> {
-                    val rawTag = parser.name.orEmpty()
+                    val rawTag = parser.name.orEmpty().substringAfter(':')
                     val tagLower = rawTag.lowercase()
 
                     if (rootTag == null) {
@@ -227,7 +227,7 @@ class AlightMotionXmlValidator(
 
                     if (tagLower == "scene" || tagLower == "project" || tagLower == "amproj") {
                         for (i in 0 until parser.attributeCount) {
-                            val attrName = parser.getAttributeName(i)?.lowercase().orEmpty()
+                            val attrName = parser.getAttributeName(i)?.substringAfter(':')?.lowercase().orEmpty()
                             val attrValue = parser.getAttributeValue(i)
                             if (attrName in ALIGHT_MOTION_SCENE_ATTRS) {
                                 hasAlightMotionSceneAttr = true

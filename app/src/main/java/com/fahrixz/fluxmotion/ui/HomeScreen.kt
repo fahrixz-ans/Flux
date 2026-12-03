@@ -113,9 +113,15 @@ import com.fahrixz.fluxmotion.ui.theme.FluxTextSecondary
 import com.fahrixz.fluxmotion.ui.theme.FluxViolet
 import com.fahrixz.fluxmotion.ui.theme.JetBrainsMonoFontFamily
 
+import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.filled.Timeline
+import com.fahrixz.fluxmotion.model.ProjectTimeline
+import com.fahrixz.fluxmotion.model.TimelineLayer
+
 @Composable
 fun HomeScreen(
     viewModel: XmlImportViewModel,
+    onOpenTimelineAnalyzer: (String?) -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -171,8 +177,10 @@ fun HomeScreen(
                             )
                             ActionButtonsCard(
                                 canAnalyzeXml = uiState.canAnalyzeXml,
+                                canOpenTimelineAnalyzer = uiState.canOpenTimelineAnalyzer,
                                 isLoading = uiState.isLoading,
                                 onAnalyzeXml = viewModel::onAnalyzeXmlClicked,
+                                onOpenTimelineAnalyzer = { onOpenTimelineAnalyzer(null) },
                                 onConvertNotSupported = viewModel::onConvertNotSupportedClicked
                             )
                             StatusPanelCard(state = uiState)
@@ -188,7 +196,9 @@ fun HomeScreen(
                                 selectedFile = uiState.selectedFile,
                                 status = uiState.status,
                                 projectInfo = uiState.projectInfo,
-                                hasAnalyzed = uiState.hasAnalyzed
+                                projectTimeline = uiState.projectTimeline,
+                                hasAnalyzed = uiState.hasAnalyzed,
+                                onOpenTimelineAnalyzer = onOpenTimelineAnalyzer
                             )
                             ActivityLogCard(
                                 logs = uiState.activityLogs,
@@ -219,8 +229,10 @@ fun HomeScreen(
 
                             ActionButtonsCard(
                                 canAnalyzeXml = uiState.canAnalyzeXml,
+                                canOpenTimelineAnalyzer = uiState.canOpenTimelineAnalyzer,
                                 isLoading = uiState.isLoading,
                                 onAnalyzeXml = viewModel::onAnalyzeXmlClicked,
+                                onOpenTimelineAnalyzer = { onOpenTimelineAnalyzer(null) },
                                 onConvertNotSupported = viewModel::onConvertNotSupportedClicked
                             )
 
@@ -230,7 +242,9 @@ fun HomeScreen(
                                 selectedFile = uiState.selectedFile,
                                 status = uiState.status,
                                 projectInfo = uiState.projectInfo,
-                                hasAnalyzed = uiState.hasAnalyzed
+                                projectTimeline = uiState.projectTimeline,
+                                hasAnalyzed = uiState.hasAnalyzed,
+                                onOpenTimelineAnalyzer = onOpenTimelineAnalyzer
                             )
 
                             ActivityLogCard(
@@ -293,7 +307,7 @@ private fun BrandHeader(
                         border = BorderStroke(1.dp, FluxOutline)
                     ) {
                         Text(
-                            text = "Stage 2",
+                            text = "Stage 3",
                             style = MaterialTheme.typography.labelSmall,
                             color = FluxLavender,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
@@ -304,7 +318,7 @@ private fun BrandHeader(
                 Spacer(modifier = Modifier.height(2.dp))
 
                 Text(
-                    text = stringResource(R.string.app_tagline),
+                    text = stringResource(R.string.app_full_name),
                     style = MaterialTheme.typography.bodySmall,
                     color = FluxLavender,
                     maxLines = 1,
@@ -505,8 +519,10 @@ private fun XmlImportCard(
 @Composable
 private fun ActionButtonsCard(
     canAnalyzeXml: Boolean,
+    canOpenTimelineAnalyzer: Boolean,
     isLoading: Boolean,
     onAnalyzeXml: () -> Unit,
+    onOpenTimelineAnalyzer: () -> Unit,
     onConvertNotSupported: () -> Unit
 ) {
     Card(
@@ -555,6 +571,33 @@ private fun ActionButtonsCard(
                     text = stringResource(R.string.btn_analyze_xml),
                     style = MaterialTheme.typography.labelLarge
                 )
+            }
+
+            if (canOpenTimelineAnalyzer) {
+                Button(
+                    onClick = onOpenTimelineAnalyzer,
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = FluxViolet,
+                        contentColor = FluxTextPrimary
+                    ),
+                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 14.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .minimumInteractiveComponentSize()
+                        .testTag("open_timeline_analyzer_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Timeline,
+                        contentDescription = stringResource(R.string.cd_timeline_icon),
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Text(
+                        text = stringResource(R.string.btn_open_timeline_analyzer),
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                }
             }
 
             OutlinedButton(
@@ -702,16 +745,22 @@ private fun ProjectInformationCard(
     selectedFile: SelectedXmlFile?,
     status: XmlImportStatus,
     projectInfo: ImportedProjectInfo?,
-    hasAnalyzed: Boolean
+    projectTimeline: ProjectTimeline?,
+    hasAnalyzed: Boolean,
+    onOpenTimelineAnalyzer: (String?) -> Unit
 ) {
     val notDetected = stringResource(R.string.value_not_detected)
-    val validationDisplay = selectedFile?.validationMessage ?: status.label
+    val validationDisplay = if (hasAnalyzed && projectTimeline != null) {
+        projectTimeline.parseStatus.label
+    } else {
+        selectedFile?.validationMessage ?: status.label
+    }
 
-    val validationAccent = when (status) {
-        XmlImportStatus.VALIDATION_SUCCESS -> FluxEmerald
-        XmlImportStatus.UNRECOGNIZED_FORMAT -> FluxAmber
-        XmlImportStatus.INVALID_XML,
-        XmlImportStatus.READ_FAILED -> FluxRose
+    val validationAccent = when {
+        hasAnalyzed && projectTimeline != null -> parseStatusColors(projectTimeline.parseStatus).first
+        status == XmlImportStatus.VALIDATION_SUCCESS -> FluxEmerald
+        status == XmlImportStatus.UNRECOGNIZED_FORMAT -> FluxAmber
+        status == XmlImportStatus.INVALID_XML || status == XmlImportStatus.READ_FAILED -> FluxRose
         else -> FluxTextSecondary
     }
 
@@ -891,29 +940,50 @@ private fun ProjectInformationCard(
                 }
 
                 HorizontalDivider(color = FluxOutlineSubtle)
-                Text(
-                    text = stringResource(R.string.section_layer_breakdown),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = FluxTextSecondary
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "${stringResource(R.string.section_layer_breakdown)} (${projectInfo.layers.size})",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = FluxTextSecondary
+                    )
+                    TextButton(
+                        onClick = { onOpenTimelineAnalyzer(null) },
+                        modifier = Modifier.minimumInteractiveComponentSize()
+                    ) {
+                        Text(
+                            text = "Timeline View",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = FluxLavender
+                        )
+                    }
+                }
 
-                val visibleLayers = projectInfo.layers.take(20)
+                val timelineLayers = projectTimeline?.layers.orEmpty()
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    visibleLayers.forEach { layer ->
-                        LayerItemRow(layer = layer)
-                    }
-                    if (projectInfo.layers.size > visibleLayers.size) {
-                        Text(
-                            text = stringResource(
-                                R.string.label_more_layers,
-                                projectInfo.layers.size - visibleLayers.size
-                            ),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = FluxLavender
-                        )
+                    if (timelineLayers.isNotEmpty()) {
+                        timelineLayers.forEach { tLayer ->
+                            val matchingMotionLayer = projectInfo.layers.getOrNull(tLayer.zOrder)
+                            if (matchingMotionLayer != null) {
+                                LayerItemRow(
+                                    layer = matchingMotionLayer,
+                                    onClick = { onOpenTimelineAnalyzer(tLayer.internalKey) }
+                                )
+                            }
+                        }
+                    } else {
+                        projectInfo.layers.forEach { layer ->
+                            LayerItemRow(
+                                layer = layer,
+                                onClick = { onOpenTimelineAnalyzer(null) }
+                            )
+                        }
                     }
                 }
             }
@@ -981,7 +1051,10 @@ private fun MetricTile(
 }
 
 @Composable
-private fun LayerItemRow(layer: MotionLayer) {
+private fun LayerItemRow(
+    layer: MotionLayer,
+    onClick: () -> Unit = {}
+) {
     val indentDp = (layer.depth.coerceAtMost(3) * 12).dp
     Surface(
         shape = RoundedCornerShape(10.dp),
@@ -990,6 +1063,7 @@ private fun LayerItemRow(layer: MotionLayer) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(start = indentDp)
+            .clickable(onClick = onClick)
     ) {
         Row(
             modifier = Modifier

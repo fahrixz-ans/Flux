@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "Flux Motion"
+rootProject.name = "AM2DPC"
 
 include(":app")

@@ -35,8 +35,8 @@ class ConverterEngine(
         ),
         PipelineCapability(
             id = "xml_structural_analysis",
-            title = "Analisis Layer, Durasi, Canvas & Keyframe",
-            description = "Ekstraksi metadata scene, daftar layer, timeline, dan keyframe dasar.",
+            title = "XML Parser & Rekonstruksi Timeline Alight Motion",
+            description = "Membaca metadata scene, layer, urutan waktu, transformasi, keyframe, cubic-bezier, efek, dan media reference secara streaming.",
             status = FeatureSupportStatus.SUPPORTED_PHASE_1
         ),
         PipelineCapability(

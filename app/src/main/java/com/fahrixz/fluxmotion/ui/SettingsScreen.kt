@@ -203,17 +203,17 @@ fun SettingsScreen(
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
-                            text = "${stringResource(R.string.app_name)} · v0.1.0 (Tahap 1)",
+                            text = "${stringResource(R.string.app_name)} · ${stringResource(R.string.app_full_name)}",
                             style = MaterialTheme.typography.titleSmall,
                             color = FluxTextPrimary
                         )
                         Text(
-                            text = stringResource(R.string.app_tagline),
+                            text = stringResource(R.string.app_description),
                             style = MaterialTheme.typography.bodySmall,
                             color = FluxLavender
                         )
                         Text(
-                            text = "Package: com.fahrixz.fluxmotion · Minimum SDK: Android 8.0 (API 26)",
+                            text = "Stage 3 (XML Parser & Timeline Reconstruction) · Package: com.fahrixz.fluxmotion · Minimum SDK: Android 8.0 (API 26)",
                             style = MaterialTheme.typography.labelSmall,
                             color = FluxTextMuted
                         )

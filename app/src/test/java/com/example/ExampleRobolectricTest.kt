@@ -8,8 +8,13 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
+import com.fahrixz.fluxmotion.parser.AlightMotionXmlParser
+import com.fahrixz.fluxmotion.parser.DetailedXmlParseResult
 import com.fahrixz.fluxmotion.ui.FluxMotionApp
+import com.fahrixz.fluxmotion.ui.TimelineAnalysisScreen
+import com.fahrixz.fluxmotion.ui.theme.FluxMotionTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -24,10 +29,10 @@ class ExampleRobolectricTest {
     val composeTestRule = createComposeRule()
 
     @Test
-    fun `app name matches Flux Motion`() {
+    fun `app name matches AM2DPC`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val appName = context.getString(R.string.app_name)
-        assertEquals("Flux Motion", appName)
+        assertEquals("AM2DPC", appName)
     }
 
     @Test
@@ -37,10 +42,10 @@ class ExampleRobolectricTest {
         }
         composeTestRule.waitForIdle()
 
-        composeTestRule.onNodeWithText("Flux Motion")
+        composeTestRule.onNodeWithText("AM2DPC")
             .performScrollTo()
             .assertIsDisplayed()
-        composeTestRule.onNodeWithText("Move Your Motion. Keep It Editable.")
+        composeTestRule.onNodeWithText("AM TO DRAFT PROJECT CAPCUT")
             .performScrollTo()
             .assertIsDisplayed()
         composeTestRule.onNodeWithTag("pick_xml_button")
@@ -65,6 +70,9 @@ class ExampleRobolectricTest {
         composeTestRule.onNodeWithText("Pengaturan")
             .performScrollTo()
             .assertIsDisplayed()
+        composeTestRule.onNodeWithText("AM2DPC · AM TO DRAFT PROJECT CAPCUT")
+            .performScrollTo()
+            .assertIsDisplayed()
         composeTestRule.onNodeWithTag("back_button")
             .performScrollTo()
             .assertIsDisplayed()
@@ -74,5 +82,46 @@ class ExampleRobolectricTest {
         composeTestRule.onNodeWithTag("pick_xml_button")
             .performScrollTo()
             .assertIsDisplayed()
+    }
+
+    @Test
+    fun `timeline analysis screen renders reconstructed project and opens layer detail`() {
+        val sampleXml = """
+            <scene title="Stage 3 UI Check" width="1080" height="1920" fps="60" totalTime="3000">
+                <shape id="1" label="Hero Card" startTime="0" endTime="3000">
+                    <transform>
+                        <location value="540,960,0" />
+                    </transform>
+                    <effect id="com.alightcreative.effects.gaussianblur">
+                        <property name="strength" type="float" value="0.35" />
+                    </effect>
+                </shape>
+            </scene>
+        """.trimIndent()
+
+        val parsed = AlightMotionXmlParser().parseDetailed(sampleXml.byteInputStream())
+        assertTrue(parsed is DetailedXmlParseResult.Success)
+        val timeline = (parsed as DetailedXmlParseResult.Success).timeline
+
+        composeTestRule.setContent {
+            FluxMotionTheme {
+                TimelineAnalysisScreen(
+                    timeline = timeline,
+                    initialLayerKey = null,
+                    onNavigateBack = {}
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithTag("timeline_overview_card").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Stage 3 UI Check").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("timeline_layer_item_0")
+            .performScrollTo()
+            .assertIsDisplayed()
+            .performClick()
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithTag("layer_detail_panel").assertIsDisplayed()
     }
 }
