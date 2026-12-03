@@ -239,6 +239,7 @@ class ExampleRobolectricTest {
             .performScrollTo()
             .assertIsDisplayed()
         composeTestRule.onNodeWithTag("open_export_dialog_button")
+            .performScrollTo()
             .assertIsDisplayed()
         composeTestRule.onNodeWithTag("preview_playback_controls")
             .performScrollTo()
