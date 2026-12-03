@@ -303,6 +303,37 @@ class AlightMotionXmlParserTest {
         assertTrue(result is XmlParseResult.Error)
     }
 
+    @Test
+    fun `preserves embedScene document zOrder and isolates effect child properties from layer transform`() {
+        val xml = """
+            <scene title="Nested Precomp" width="1080" height="1920" fps="60" totalTime="3000">
+                <embedScene id="e1" label="Precomp 1" startTime="0" endTime="3000">
+                    <scene title="Inner Scene" width="1080" height="1920" fps="60" totalTime="3000">
+                        <shape id="inner1" label="Inner Shape" startTime="0" endTime="1500">
+                            <transform>
+                                <scale value="2.0,2.0" />
+                            </transform>
+                            <effect id="com.alightcreative.effects.tiles">
+                                <scale value="0.5" />
+                            </effect>
+                        </shape>
+                    </scene>
+                </embedScene>
+                <shape id="outer1" label="Outer Shape" startTime="500" endTime="3000" />
+            </scene>
+        """.trimIndent()
+
+        val result = parser.parseDetailed(xml.byteInputStream())
+        assertTrue(result is DetailedXmlParseResult.Success)
+        val timeline = (result as DetailedXmlParseResult.Success).timeline
+        assertEquals(listOf("e1", "inner1", "outer1"), timeline.layers.map { it.layerId })
+        assertEquals(listOf(0, 1, 2), timeline.layers.map { it.zOrder })
+
+        val innerShape = timeline.layers[1]
+        assertEquals(2.0, innerShape.transform.scale?.x ?: 0.0, 0.001)
+        assertEquals("0.5", innerShape.effects.first().parameters.first().rawValue)
+    }
+
     private fun buildComplexSampleXml(): String {
         val mediaLayers = (1..5).joinToString("\n") { i ->
             val start = (i - 1) * 1500

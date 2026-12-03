@@ -470,15 +470,34 @@ class AlightMotionXmlParser(
             when {
                 tag in TRANSFORM_PROP_TAGS -> {
                     val rawVal = attr(attributes, "value", "v")
-                    applyTransformProperty(currentLayer, tag, rawVal, attributes)
-                    propertyStack.addLast(
-                        MutablePropertyContext(
+                    val activeEffect = effectStack.lastOrNull()
+                    if (activeEffect != null) {
+                        val paramBuilder = MutableEffectParameterBuilder(
                             name = tag,
-                            category = KeyframePropertyCategory.TRANSFORM,
-                            effectId = null,
-                            elementDepth = currentDepth
+                            type = attr(attributes, "type"),
+                            rawValue = rawVal
                         )
-                    )
+                        activeEffect.parameters.add(paramBuilder)
+                        propertyStack.addLast(
+                            MutablePropertyContext(
+                                name = tag,
+                                category = KeyframePropertyCategory.EFFECT,
+                                effectId = activeEffect.id,
+                                effectParamBuilder = paramBuilder,
+                                elementDepth = currentDepth
+                            )
+                        )
+                    } else {
+                        applyTransformProperty(currentLayer, tag, rawVal, attributes)
+                        propertyStack.addLast(
+                            MutablePropertyContext(
+                                name = tag,
+                                category = KeyframePropertyCategory.TRANSFORM,
+                                effectId = null,
+                                elementDepth = currentDepth
+                            )
+                        )
+                    }
                 }
 
                 tag == "property" || tag == "param" -> {
@@ -638,7 +657,7 @@ class AlightMotionXmlParser(
                 declaredDurationSpec = declaredDurationSpec,
                 backgroundColorHex = bgColorHex,
                 sceneInfo = sceneInfo.toMap(),
-                layers = parsedLayers.toList(),
+                layers = parsedLayers.sortedBy { it.zOrder },
                 sceneAssets = sceneAssets.toMap(),
                 bookmarkTimesMs = bookmarkTimesMs.toList(),
                 warnings = parserWarnings.toList()

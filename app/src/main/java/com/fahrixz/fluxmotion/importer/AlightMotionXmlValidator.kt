@@ -138,6 +138,11 @@ class AlightMotionXmlValidator(
                 )
             }
 
+            val hasUtf8Bom = actualHeader.size >= 3 &&
+                actualHeader[0] == 0xEF.toByte() &&
+                actualHeader[1] == 0xBB.toByte() &&
+                actualHeader[2] == 0xBF.toByte()
+
             val headerText = actualHeader.toString(Charsets.UTF_8)
                 .removePrefix("\uFEFF")
                 .trimStart()
@@ -165,6 +170,10 @@ class AlightMotionXmlValidator(
             }
 
             buffered.reset()
+            if (hasUtf8Bom) {
+                skipExactly(buffered, 3)
+            }
+            skipLeadingWhitespaceBytes(buffered)
             streamAndInspectWithPullParser(buffered)
         } catch (e: FileSizeLimitExceededException) {
             XmlValidationResult.InvalidXml(
@@ -275,6 +284,26 @@ class AlightMotionXmlValidator(
             total += read
         }
         return total
+    }
+
+    private fun skipExactly(stream: InputStream, count: Int) {
+        var remaining = count
+        while (remaining > 0) {
+            if (stream.read() == -1) break
+            remaining--
+        }
+    }
+
+    private fun skipLeadingWhitespaceBytes(stream: BufferedInputStream) {
+        while (true) {
+            stream.mark(1)
+            val b = stream.read()
+            if (b == -1) break
+            if (b != ' '.code && b != '\t'.code && b != '\n'.code && b != '\r'.code) {
+                stream.reset()
+                break
+            }
+        }
     }
 
     private fun looksLikeBinaryOrArchive(bytes: ByteArray): Boolean {

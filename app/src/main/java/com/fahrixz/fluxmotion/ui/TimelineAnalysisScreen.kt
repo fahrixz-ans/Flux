@@ -1,10 +1,17 @@
 package com.fahrixz.fluxmotion.ui
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -18,6 +25,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -41,23 +49,21 @@ import androidx.compose.material.icons.filled.Timeline
 import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -94,7 +100,6 @@ import com.fahrixz.fluxmotion.ui.theme.FluxVioletContainer
 import com.fahrixz.fluxmotion.ui.theme.JetBrainsMonoFontFamily
 import java.util.Locale
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TimelineAnalysisScreen(
     timeline: ProjectTimeline?,
@@ -121,6 +126,7 @@ fun TimelineAnalysisScreen(
                 .padding(innerPadding)
         ) {
             val isWide = maxWidth >= 840.dp
+            val sheetMaxHeight = (maxHeight * 0.85f).coerceAtLeast(260.dp)
             val selectedLayer = state.selectedLayer
 
             if (currentTimeline == null) {
@@ -155,7 +161,9 @@ fun TimelineAnalysisScreen(
                     horizontalArrangement = Arrangement.spacedBy(18.dp)
                 ) {
                     LazyColumn(
-                        modifier = Modifier.weight(1.2f),
+                        modifier = Modifier
+                            .weight(1.2f)
+                            .testTag("timeline_lazy_column"),
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                         contentPadding = PaddingValues(bottom = 24.dp)
                     ) {
@@ -242,7 +250,8 @@ fun TimelineAnalysisScreen(
                 LazyColumn(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(horizontal = 16.dp),
+                        .padding(horizontal = 16.dp)
+                        .testTag("timeline_lazy_column"),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                     contentPadding = PaddingValues(top = 14.dp, bottom = 28.dp)
@@ -306,29 +315,78 @@ fun TimelineAnalysisScreen(
                     }
                 }
 
-                if (selectedLayer != null) {
-                    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-                    val overlapNames = selectedLayer.overlappingLayerKeys.mapNotNull { key ->
+                BackHandler(enabled = selectedLayer != null) {
+                    analysisViewModel.clearSelection()
+                }
+
+                AnimatedVisibility(
+                    visible = selectedLayer != null,
+                    enter = fadeIn(),
+                    exit = fadeOut(),
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    val sheetLayer = selectedLayer ?: return@AnimatedVisibility
+                    val overlapNames = sheetLayer.overlappingLayerKeys.mapNotNull { key ->
                         currentTimeline.findLayerByKey(key)?.name
                     }
-                    ModalBottomSheet(
-                        onDismissRequest = analysisViewModel::clearSelection,
-                        sheetState = sheetState,
-                        containerColor = FluxSurface,
-                        contentColor = FluxTextPrimary
-                    ) {
-                        Column(
+                    val scrimInteraction = remember { MutableInteractionSource() }
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        Box(
                             modifier = Modifier
+                                .fillMaxSize()
+                                .background(Color.Black.copy(alpha = 0.62f))
+                                .clickable(
+                                    interactionSource = scrimInteraction,
+                                    indication = null,
+                                    onClick = analysisViewModel::clearSelection
+                                )
+                        )
+                        Surface(
+                            shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+                            color = FluxSurface,
+                            contentColor = FluxTextPrimary,
+                            border = BorderStroke(1.dp, FluxOutline),
+                            shadowElevation = 12.dp,
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
                                 .fillMaxWidth()
-                                .verticalScroll(rememberScrollState())
-                                .padding(horizontal = 16.dp, vertical = 8.dp)
+                                .widthIn(max = 680.dp)
+                                .heightIn(max = sheetMaxHeight)
+                                .animateEnterExit(
+                                    enter = slideInVertically { it },
+                                    exit = slideOutVertically { it }
+                                )
+                                .testTag("layer_detail_sheet")
                         ) {
-                            LayerDetailPanel(
-                                layer = selectedLayer,
-                                overlappingLayerNames = overlapNames,
-                                onClose = analysisViewModel::clearSelection
-                            )
-                            Spacer(modifier = Modifier.height(24.dp))
+                            Column(modifier = Modifier.fillMaxWidth()) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(top = 10.dp, bottom = 6.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .width(38.dp)
+                                            .height(4.dp)
+                                            .clip(RoundedCornerShape(2.dp))
+                                            .background(FluxOutline)
+                                    )
+                                }
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .verticalScroll(rememberScrollState())
+                                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                                ) {
+                                    LayerDetailPanel(
+                                        layer = sheetLayer,
+                                        overlappingLayerNames = overlapNames,
+                                        onClose = analysisViewModel::clearSelection
+                                    )
+                                    Spacer(modifier = Modifier.height(20.dp))
+                                }
+                            }
                         }
                     }
                 }

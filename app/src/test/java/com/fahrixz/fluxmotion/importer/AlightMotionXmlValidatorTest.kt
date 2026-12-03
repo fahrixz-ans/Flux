@@ -42,6 +42,18 @@ class AlightMotionXmlValidatorTest {
     }
 
     @Test
+    fun `validates Alight Motion XML with UTF-8 BOM and leading whitespace`() {
+        val bomBytes = byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte())
+        val xmlBytes = "\n  <?xml version=\"1.0\" encoding=\"UTF-8\"?><scene title=\"BOM Project\" fps=\"60\" totalTime=\"2000\"><shape id=\"1\" /></scene>"
+            .toByteArray(Charsets.UTF_8)
+        val combined = bomBytes + xmlBytes
+
+        val result = createValidator().validateStream(ByteArrayInputStream(combined))
+        assertTrue(result is XmlValidationResult.ValidAlightMotion)
+        assertEquals("BOM Project", (result as XmlValidationResult.ValidAlightMotion).projectTitleHint)
+    }
+
+    @Test
     fun `validates well-formed non-Alight-Motion XML as UnrecognizedFormat`() {
         val xml = """
             <?xml version="1.0" encoding="UTF-8"?>

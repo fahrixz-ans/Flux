@@ -274,7 +274,7 @@ private fun BrandHeader(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp),
+                .padding(horizontal = 12.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Image(
@@ -282,24 +282,25 @@ private fun BrandHeader(
                 contentDescription = stringResource(R.string.cd_app_logo),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
-                    .size(48.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .border(1.dp, FluxLavender.copy(alpha = 0.45f), RoundedCornerShape(14.dp))
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .border(1.dp, FluxLavender.copy(alpha = 0.45f), RoundedCornerShape(12.dp))
             )
 
-            Spacer(modifier = Modifier.width(14.dp))
+            Spacer(modifier = Modifier.width(10.dp))
 
             Column(modifier = Modifier.weight(1f)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
                         text = stringResource(R.string.app_name),
                         style = MaterialTheme.typography.headlineSmall,
                         color = FluxTextPrimary,
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
                     )
                     Surface(
                         color = FluxLavenderContainer,
@@ -321,7 +322,7 @@ private fun BrandHeader(
                     text = stringResource(R.string.app_full_name),
                     style = MaterialTheme.typography.bodySmall,
                     color = FluxLavender,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
             }
@@ -332,7 +333,7 @@ private fun BrandHeader(
                 onClick = onOpenSettings,
                 shape = RoundedCornerShape(12.dp),
                 border = BorderStroke(1.dp, FluxOutline),
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                 modifier = Modifier
                     .minimumInteractiveComponentSize()
                     .testTag("settings_button")
@@ -343,7 +344,7 @@ private fun BrandHeader(
                     tint = FluxLavender,
                     modifier = Modifier.size(18.dp)
                 )
-                Spacer(modifier = Modifier.width(6.dp))
+                Spacer(modifier = Modifier.width(5.dp))
                 Text(
                     text = stringResource(R.string.btn_settings),
                     style = MaterialTheme.typography.labelMedium,

@@ -2,11 +2,13 @@ package com.example
 
 import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
 import com.fahrixz.fluxmotion.parser.AlightMotionXmlParser
 import com.fahrixz.fluxmotion.parser.DetailedXmlParseResult
@@ -116,12 +118,19 @@ class ExampleRobolectricTest {
 
         composeTestRule.onNodeWithTag("timeline_overview_card").assertIsDisplayed()
         composeTestRule.onNodeWithText("Stage 3 UI Check").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("timeline_lazy_column")
+            .performScrollToNode(hasTestTag("timeline_layer_item_0"))
+        composeTestRule.waitForIdle()
+
         composeTestRule.onNodeWithTag("timeline_layer_item_0")
-            .performScrollTo()
             .assertIsDisplayed()
             .performClick()
         composeTestRule.waitForIdle()
 
         composeTestRule.onNodeWithTag("layer_detail_panel").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("close_layer_detail_button")
+            .assertIsDisplayed()
+            .performClick()
+        composeTestRule.waitForIdle()
     }
 }
