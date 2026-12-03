@@ -1,0 +1,1325 @@
+KEYTRAVIA — STAGE 6
+
+Advanced Rendering Engine, Asset Intelligence, Android Draft Discovery & CapCut Mobile Integration
+
+Kamu bertindak sebagai Senior Android Engineer, Graphics/Rendering Engineer, Native Performance Engineer, Reverse-Engineering Analyst untuk format file yang sah diakses, dan Software Architect.
+
+Tugasmu adalah melanjutkan pengembangan aplikasi Keytravia secara langsung di project yang tersedia. Stage 6 merupakan tahap pengembangan lanjutan setelah Stage 5, dengan fokus pada peningkatan kemampuan rendering, analisis dan pemanfaatan aset, optimasi performa, serta integrasi draft CapCut Mobile melalui mekanisme akses Android yang sah dan dapat diverifikasi.
+
+Jangan hanya memberikan analisis, tutorial, atau contoh kode terpisah. Lakukan audit terhadap project, buat rencana berdasarkan kondisi kode aktual, implementasikan perubahan yang diperlukan, jalankan pengujian yang tersedia, perbaiki masalah yang ditemukan, dan berikan laporan akhir berdasarkan hasil nyata.
+
+---
+
+1. IDENTITAS DAN KONFIGURASI PROJECT
+
+Nama aplikasi:
+
+Keytravia
+
+Developer / brand:
+
+Fantrative
+
+Application ID / package ID target:
+
+"com.fantrative.keytravia"
+
+Jangan mengembalikan nama lama AM2DPC, AM2DPC Converter, atau identitas project sebelumnya, kecuali nama tersebut masih ditemukan dalam kode lama yang harus dimigrasikan secara internal.
+
+Pastikan nama aplikasi, package ID, konfigurasi Gradle, manifest, namespace, deep link, provider authority, file konfigurasi, serta referensi internal lain konsisten dengan identitas Keytravia.
+
+Jangan mengubah package ID kembali ke nilai lama.
+
+Jika package ID aktual di project berbeda dari target di atas, audit terlebih dahulu seluruh konfigurasi dan lakukan migrasi secara konsisten. Jangan sekadar mengganti satu string tanpa memeriksa dampaknya.
+
+---
+
+2. TUJUAN UTAMA STAGE 6
+
+Stage 6 harus menghasilkan sistem Keytravia yang lebih matang dengan kemampuan:
+
+1. Menganalisis seluruh resource dan aset yang tersedia.
+2. Memahami struktur XML preset Alight Motion berdasarkan format yang benar-benar ditemukan.
+3. Mengembangkan Effect Analyzer dan Effect Registry.
+4. Mengembangkan rendering engine yang lebih akurat, stabil, dan efisien.
+5. Meningkatkan Preview, timeline, keyframe, transformasi, compositing, dan ekspor.
+6. Mengoptimalkan penggunaan GPU, CPU, RAM, dan media pipeline.
+7. Menemukan draft CapCut Mobile secara dinamis berdasarkan lokasi dan format yang benar-benar tersedia.
+8. Mengintegrasikan Shizuku API secara resmi dan benar.
+9. Menganalisis draft sebelum melakukan perubahan.
+10. Melakukan backup, konversi, penyesuaian, validasi, dan injection secara aman.
+11. Menjaga kompatibilitas dengan fitur Stage 5 yang telah berfungsi.
+12. Menghasilkan aplikasi yang dapat diuji, bukan sekadar UI atau simulasi.
+
+Prioritaskan akurasi, stabilitas, kompatibilitas, performa nyata, dan keamanan data project pengguna.
+
+Jangan mengorbankan stabilitas hanya untuk menambahkan banyak fitur atau library.
+
+---
+
+3. ATURAN KERJA WAJIB
+
+Sebelum melakukan perubahan:
+
+- Audit struktur project dan seluruh modul.
+- Periksa bahasa pemrograman, Android Gradle Plugin, Kotlin, Java, NDK, CMake, dependency, dan konfigurasi SDK yang sudah digunakan.
+- Periksa hasil Stage 5 dan identifikasi fitur yang sudah benar-benar berfungsi.
+- Periksa seluruh TODO, placeholder, mock implementation, stub, dan kode yang belum selesai.
+- Periksa test yang gagal atau tidak stabil.
+- Periksa log error, crash, warning, dan masalah performa yang tersedia.
+- Buat daftar fitur yang sudah ada, fitur yang perlu diperbaiki, dan fitur yang perlu ditambahkan.
+
+Jangan menghapus implementasi lama yang masih berfungsi tanpa alasan teknis yang jelas.
+
+Jangan membuat ulang seluruh aplikasi dari nol jika arsitektur yang ada masih dapat dikembangkan.
+
+Jangan mengganti library, framework, atau struktur project secara masif hanya karena ada teknologi yang lebih baru.
+
+Setiap perubahan harus memiliki tujuan teknis yang jelas dan dapat diuji.
+
+Jika ada bagian yang tidak dapat diimplementasikan karena format tidak diketahui, API tidak tersedia, permission ditolak, atau keterbatasan Android, dokumentasikan secara jujur dan buat fallback yang aman.
+
+---
+
+4. STAGE 6A — COMPLETE PROJECT AUDIT
+
+Lakukan audit menyeluruh terhadap project Keytravia.
+
+Periksa:
+
+- Arsitektur aplikasi.
+- Navigation dan struktur UI.
+- Tools screen.
+- Preview screen.
+- Timeline dan editor.
+- XML parser.
+- XML serializer.
+- Effect engine.
+- Transform engine.
+- Keyframe engine.
+- Media processing.
+- Export pipeline.
+- Draft discovery.
+- Draft injection.
+- Audio integration.
+- File management.
+- Database atau penyimpanan lokal.
+- Dependency dan konfigurasi build.
+- Test unit, instrumentasi, dan UI.
+- Integrasi Stage 5.
+
+Buat peta dependensi antar modul agar perubahan Stage 6 tidak merusak fitur yang sudah ada.
+
+Identifikasi bottleneck berdasarkan kode aktual dan profiling bila tersedia.
+
+Jangan menyimpulkan bahwa suatu fitur sudah selesai hanya karena UI-nya sudah dibuat. Periksa apakah fungsi backend, proses data, error handling, dan pengujian benar-benar tersedia.
+
+---
+
+5. STAGE 6B — ASSET INTELLIGENCE DAN RESOURCE ANALYSIS
+
+Gunakan repository resource berikut sebagai sumber utama untuk analisis aset:
+
+https://github.com/fahrixz-ans/Assets-
+
+Repository tersebut dapat berisi berbagai jenis file dan resource. Jangan mengasumsikan repository hanya berisi XML.
+
+Lakukan pemeriksaan seluruh struktur repository secara rekursif, termasuk direktori, subdirektori, file tersembunyi yang dapat diakses, metadata, dan resource terkait.
+
+Jangan hanya mengambil beberapa file contoh lalu menyimpulkan keseluruhan repository.
+
+5.1 Resource inventory
+
+Buat sistem inventory untuk mengidentifikasi jenis file yang benar-benar ditemukan, termasuk jika tersedia:
+
+- XML preset.
+- Gambar dan tekstur.
+- File vector.
+- Shader.
+- File konfigurasi.
+- File metadata.
+- Resource animasi.
+- File pendukung efek.
+- Resource asli Alight Motion.
+- File lain yang berhubungan dengan rendering atau efek.
+
+Jangan mengasumsikan semua file dapat digunakan secara langsung oleh Keytravia.
+
+Untuk setiap file yang berhasil dianalisis, catat metadata yang relevan:
+
+- Nama file.
+- Lokasi relatif.
+- Tipe file berdasarkan isi, bukan hanya ekstensi.
+- Ukuran.
+- Hash SHA-256.
+- Format atau signature yang terdeteksi.
+- Hubungan dengan resource lain.
+- Status dapat dibaca atau tidak.
+- Status dapat digunakan atau tidak.
+- Alasan jika tidak dapat digunakan.
+
+Jangan mengubah file sumber di repository.
+
+5.2 Asset dependency analyzer
+
+Analisis hubungan antar-resource.
+
+Identifikasi:
+
+- Resource yang merujuk file lain.
+- Texture atau image yang digunakan oleh efek.
+- Shader yang membutuhkan parameter tertentu.
+- Preset yang menggunakan resource eksternal.
+- Resource yang memiliki dependensi tidak ditemukan.
+- Resource yang memerlukan konversi sebelum digunakan.
+
+Jangan mengarang dependensi yang tidak ditemukan.
+
+5.3 Asset Registry
+
+Implementasikan Asset Registry yang dapat digunakan oleh sistem Keytravia.
+
+Registry harus menyimpan informasi resource secara terstruktur dan dapat diperbarui ketika resource baru ditemukan.
+
+Minimal mendukung:
+
+- Asset ID yang stabil.
+- Resource type.
+- Source path atau URI.
+- Metadata.
+- Dependency list.
+- Hash.
+- Compatibility status.
+- Import status.
+- Conversion status.
+- Error status.
+- Cache key.
+
+Gunakan cache agar proses pemindaian tidak selalu mengulang seluruh analisis file yang sama.
+
+Cache harus dapat diperbarui ketika hash atau metadata file berubah.
+
+5.4 Asset compatibility
+
+Jangan menganggap resource asli Alight Motion dapat langsung digunakan di Keytravia.
+
+Lakukan analisis format dan dependensi terlebih dahulu.
+
+Jika resource memerlukan konversi, buat adapter atau converter yang sesuai dengan format yang telah diverifikasi.
+
+Jika format tidak dapat dipahami atau memerlukan komponen proprietary yang tidak tersedia, tandai sebagai unsupported atau partially supported.
+
+Jangan membuat klaim kompatibilitas palsu.
+
+---
+
+6. STAGE 6C — XML PRESET INTELLIGENCE
+
+Kembangkan sistem analisis XML preset berdasarkan struktur XML yang benar-benar ditemukan.
+
+Jangan mengandalkan asumsi bahwa semua preset memiliki struktur identik.
+
+6.1 XML parser dan validator
+
+Perkuat parser agar mampu:
+
+- Membaca XML dengan struktur kompleks.
+- Menangani namespace jika ditemukan.
+- Menangani atribut dan nested elements.
+- Menangani nilai numerik dan string.
+- Menangani keyframe.
+- Menangani data yang tidak dikenal.
+- Memberikan error message yang informatif.
+- Menjaga data yang belum dipahami tetap utuh jika memungkinkan.
+
+Parser tidak boleh crash hanya karena menemukan elemen atau atribut yang belum didukung.
+
+6.2 Effect Analyzer
+
+Buat analyzer untuk mengidentifikasi:
+
+- Jenis efek.
+- Parameter efek.
+- Nilai default.
+- Nilai minimum dan maksimum jika diketahui.
+- Transformasi.
+- Keyframe.
+- Interpolation.
+- Easing.
+- Timing.
+- Layer reference.
+- Masking.
+- Blending.
+- Resource dependency.
+- Urutan efek.
+
+Semua informasi harus berasal dari XML atau resource yang benar-benar dianalisis.
+
+6.3 Effect Registry
+
+Buat registry efek yang dapat digunakan oleh renderer.
+
+Setiap efek harus memiliki:
+
+- Effect ID.
+- Nama efek.
+- Parameter schema.
+- Default values.
+- Input dan output.
+- Supported features.
+- Unsupported features.
+- Resource dependency.
+- Renderer implementation.
+- Compatibility status.
+- Test status.
+
+6.4 XML-to-Effect Translator
+
+Implementasikan translator yang mengubah struktur preset menjadi Effect Graph internal.
+
+Translator harus:
+
+- Mempertahankan urutan efek.
+- Mempertahankan parameter.
+- Mempertahankan keyframe.
+- Mempertahankan timing.
+- Mempertahankan transformasi.
+- Menangani efek yang belum didukung.
+- Menghasilkan diagnostic report.
+
+Jangan membuang data yang tidak dikenal secara diam-diam.
+
+Jika suatu efek belum didukung, pertahankan data aslinya dan tandai efek tersebut sebagai unsupported atau pass-through jika aman.
+
+---
+
+7. STAGE 6D — ADVANCED EFFECT GRAPH
+
+Buat atau sempurnakan sistem Effect Graph untuk mengelola urutan pemrosesan efek.
+
+Graph harus mendukung:
+
+- Node input.
+- Node transform.
+- Node effect.
+- Node compositing.
+- Node mask.
+- Node output.
+- Dependency ordering.
+- Parameter binding.
+- Keyframe binding.
+- Resource binding.
+- Cache.
+- Graph validation.
+- Error propagation.
+
+Gunakan graph untuk menghindari pemrosesan ulang yang tidak diperlukan.
+
+Jika beberapa node menggunakan input yang sama dan hasilnya masih valid, gunakan caching berdasarkan parameter dan resource hash.
+
+Hindari membuat graph yang terlalu kompleks jika pipeline sederhana sudah cukup.
+
+---
+
+8. STAGE 6E — ADVANCED RENDERING ENGINE
+
+Bangun rendering engine yang stabil dan modular.
+
+8.1 Graphics backend
+
+Gunakan pendekatan hybrid berdasarkan kemampuan perangkat.
+
+Prioritas:
+
+- OpenGL ES sebagai backend kompatibilitas yang luas.
+- OpenGL ES 3.x atau versi yang tersedia dan didukung perangkat.
+- GLSL ES untuk shader.
+- EGL untuk pengelolaan context.
+- Framebuffer Object untuk render-to-texture.
+- Texture pooling.
+- Skia untuk operasi 2D, vector, dan UI yang sesuai.
+- Vulkan sebagai backend opsional jika perangkat, driver, dan arsitektur aplikasi mendukungnya secara nyata.
+
+Jangan memaksa Vulkan pada semua perangkat.
+
+Jangan membuat Vulkan backend hanya untuk menyebut aplikasi menggunakan teknologi terbaru. Implementasikan hanya jika manfaatnya dapat diuji.
+
+Buat Graphics Backend Abstraction agar Effect Graph tidak terikat pada satu backend.
+
+8.2 Rendering features
+
+Implementasikan atau sempurnakan efek berikut berdasarkan hasil audit dan kebutuhan preset:
+
+- Position.
+- Scale.
+- Rotation.
+- Anchor point.
+- Zoom.
+- Pan.
+- Opacity.
+- Color adjustment.
+- Brightness.
+- Contrast.
+- Saturation.
+- Blur.
+- Glow.
+- Shadow.
+- Shake.
+- Distortion.
+- RGB split.
+- Motion blur.
+- Masking.
+- Blend modes.
+- Transform animation.
+- Easing.
+- Basic compositing.
+
+Jika terdapat efek lain dalam resource yang ditemukan, analisis dan tambahkan dukungan secara bertahap.
+
+Jangan mengimplementasikan efek yang tidak memiliki definisi atau sumber parameter yang dapat diverifikasi.
+
+8.3 Shader management
+
+Buat sistem shader yang mendukung:
+
+- Shader compilation.
+- Shader cache.
+- Compilation error reporting.
+- Uniform management.
+- Parameter validation.
+- Resource binding.
+- Shader version compatibility.
+- Fallback shader.
+- Device capability checks.
+
+Jangan menjalankan kompilasi shader berulang kali pada setiap frame jika shader tidak berubah.
+
+8.4 Preview renderer
+
+Preview harus:
+
+- Responsif.
+- Tidak memblokir UI thread.
+- Menjaga sinkronisasi timeline.
+- Menghindari render berulang yang tidak diperlukan.
+- Mengelola surface lifecycle.
+- Menangani perubahan orientasi.
+- Menangani pause dan resume.
+- Menangani kehilangan graphics context.
+- Memulihkan rendering setelah aplikasi kembali aktif.
+
+Preview harus memiliki fallback ketika efek tertentu tidak dapat dirender.
+
+Jangan membuat UI terlihat berjalan jika rendering sebenarnya gagal.
+
+---
+
+9. STAGE 6F — KEYFRAME, TIMELINE, DAN ANIMATION ENGINE
+
+Sempurnakan sistem keyframe dan timeline.
+
+Dukung:
+
+- Position keyframes.
+- Scale keyframes.
+- Rotation keyframes.
+- Opacity keyframes.
+- Effect parameter keyframes.
+- Color keyframes.
+- Easing curves.
+- Linear interpolation.
+- Bezier interpolation jika format mendukung.
+- Step interpolation jika format mendukung.
+- Keyframe offset.
+- Layer timing.
+- Frame-rate aware timing.
+
+Jangan mengasumsikan semua format menggunakan unit waktu yang sama.
+
+Lakukan normalisasi internal yang konsisten, kemudian konversi kembali sesuai format target.
+
+Pastikan nilai keyframe tidak berubah akibat pembulatan yang tidak perlu.
+
+Tambahkan pengujian untuk:
+
+- Awal timeline.
+- Akhir timeline.
+- Durasi nol.
+- Keyframe berurutan.
+- Keyframe di luar rentang.
+- Frame rate berbeda.
+- Easing ekstrem.
+- Nilai negatif jika format mendukungnya.
+
+---
+
+10. STAGE 6G — MEDIA PIPELINE DAN EXPORT ENGINE
+
+Audit pipeline media yang sudah ada sebelum melakukan perubahan.
+
+Gunakan API Android yang sesuai, seperti:
+
+- MediaCodec.
+- MediaExtractor.
+- MediaMuxer.
+- Surface.
+- SurfaceTexture.
+- AHardwareBuffer jika tersedia dan sesuai.
+- Choreographer untuk sinkronisasi frame UI.
+- Media3 atau Oboe hanya jika benar-benar dibutuhkan.
+
+Bangun pipeline yang menghindari salinan data berlebihan dan penggunaan memori yang tidak perlu.
+
+10.1 Export
+
+Pastikan export:
+
+- Menghasilkan video yang valid.
+- Menggunakan resolusi yang dipilih.
+- Menggunakan frame rate yang sesuai.
+- Menjaga aspect ratio.
+- Menangani audio.
+- Menangani cancellation.
+- Menangani progress.
+- Menangani error codec.
+- Menangani storage yang penuh.
+- Menutup resource dengan benar.
+
+Jangan mengklaim export hardware-accelerated jika pipeline sebenarnya tidak menggunakannya.
+
+10.2 Audio
+
+Pertahankan fitur audio Stage 5 yang sudah tersedia.
+
+Audio harus:
+
+- Dapat ditambahkan dari perangkat.
+- Dapat diekstrak dari video jika fitur tersebut sudah didukung.
+- Dapat diatur volumenya.
+- Memiliki timing yang benar.
+- Dimulai dari posisi timeline yang sesuai.
+- Tersimpan ketika project ditutup.
+- Dapat diputar kembali ketika project dibuka.
+- Ikut masuk ke hasil export.
+- Ikut dipertahankan pada proses konversi atau injection jika format target mendukungnya.
+
+Jangan menghapus audio yang sudah ada ketika memproses project tanpa instruksi pengguna.
+
+---
+
+11. STAGE 6H — NATIVE PERFORMANCE ENGINE
+
+Gunakan native code hanya pada bagian yang terbukti membutuhkan optimasi.
+
+Jika diperlukan, gunakan:
+
+- C++20.
+- Android NDK.
+- JNI.
+- CMake.
+- ARM NEON atau SIMD jika sesuai.
+- Native memory profiling.
+- Native image processing.
+
+Jangan memindahkan seluruh aplikasi ke C++.
+
+Jangan menggunakan native code hanya karena dianggap lebih cepat. Ukur terlebih dahulu.
+
+Pastikan:
+
+- JNI boundary minimal.
+- Native memory tidak bocor.
+- Tidak ada use-after-free.
+- Tidak ada race condition.
+- Thread ownership jelas.
+- Buffer lifecycle benar.
+- Error dari native layer dapat diteruskan ke Kotlin dengan aman.
+
+---
+
+12. STAGE 6I — PERFORMANCE PROFILING DAN OPTIMIZATION
+
+Lakukan optimasi berdasarkan pengukuran, bukan perkiraan.
+
+Gunakan alat yang tersedia dan sesuai, seperti:
+
+- Android Studio Profiler.
+- Perfetto.
+- Android GPU Inspector.
+- Memory Profiler.
+- CPU Profiler.
+- Benchmark library.
+- StrictMode.
+- LeakCanary jika sesuai.
+
+Optimalkan:
+
+- UI frame time.
+- Preview frame time.
+- Render pipeline.
+- Shader compilation.
+- Texture upload.
+- Memory allocation.
+- Bitmap lifecycle.
+- Cache hit rate.
+- XML parsing.
+- Resource loading.
+- Export throughput.
+- Background task scheduling.
+
+Hindari:
+
+- Blocking UI thread.
+- Allocating object berlebihan pada render loop.
+- Bitmap besar tanpa pengelolaan.
+- Texture leak.
+- Context leak.
+- Thread leak.
+- Membuat banyak coroutine atau thread tanpa kontrol.
+- Menggunakan cache tanpa batas.
+- Mempertahankan resource setelah tidak dibutuhkan.
+
+Implementasikan capability detection agar fitur berat dapat disesuaikan dengan perangkat.
+
+Jika perangkat tidak mendukung fitur tertentu, gunakan fallback yang aman.
+
+---
+
+13. STAGE 6J — ANDROID DRAFT DISCOVERY ENGINE
+
+Kembangkan sistem untuk menemukan draft CapCut Mobile secara dinamis.
+
+Jangan menggunakan satu lokasi folder statis sebagai asumsi universal.
+
+Jangan menganggap semua versi CapCut, semua perangkat, dan semua versi Android memiliki struktur penyimpanan yang sama.
+
+13.1 Dynamic discovery
+
+Sistem harus melakukan discovery berdasarkan:
+
+- Versi Android.
+- Package CapCut yang benar-benar terpasang.
+- Storage permission yang tersedia.
+- SAF access.
+- Shizuku availability.
+- User-selected directory.
+- Metadata draft.
+- File signature.
+- Struktur project yang ditemukan.
+
+Jika memungkinkan, cari file atau metadata yang berhubungan dengan draft, seperti "draft_content.json", tetapi jangan menganggap file tersebut selalu ada atau selalu menjadi satu-satunya sumber data.
+
+Gunakan pencarian terbatas dan terkontrol.
+
+Jangan melakukan pemindaian seluruh storage secara agresif.
+
+Jangan mengakses direktori privat aplikasi yang tidak diizinkan.
+
+13.2 Draft discovery result
+
+Tampilkan hasil discovery dengan status yang jelas:
+
+- Draft ditemukan.
+- Draft dapat dibaca.
+- Draft dapat dianalisis.
+- Draft dapat diproses.
+- Draft memerlukan permission tambahan.
+- Draft tidak dapat diakses.
+- Format belum didukung.
+
+Jangan menampilkan draft sebagai dapat di-inject jika hanya berhasil menemukan nama atau metadata file.
+
+13.3 User selection
+
+Pengguna harus memilih draft target secara eksplisit.
+
+Jangan melakukan injection otomatis ke draft pertama yang ditemukan.
+
+Jangan mengubah draft lain yang tidak dipilih.
+
+---
+
+14. STAGE 6K — SHIZUKU API INTEGRATION
+
+Gunakan repository resmi berikut sebagai referensi utama implementasi Shizuku:
+
+https://github.com/RikkaApps/Shizuku-API
+
+Pelajari dokumentasi dan contoh resmi yang relevan sebelum melakukan integrasi.
+
+Periksa README, API, Provider, demo, contoh penggunaan, dan dokumentasi lifecycle yang tersedia.
+
+Jangan mengandalkan tutorial lama yang mungkin sudah tidak sesuai.
+
+14.1 Integrasi resmi
+
+Implementasikan integrasi Shizuku berdasarkan versi API dan dependency yang kompatibel dengan konfigurasi project saat ini.
+
+Periksa:
+
+- Dependency resmi.
+- Manifest configuration.
+- ShizukuProvider.
+- Permission declaration.
+- Binder lifecycle.
+- Permission request.
+- Permission result.
+- Service availability.
+- UserService jika diperlukan.
+- Error handling.
+- Reconnection.
+- Compatibility dengan Android versi target.
+
+Jangan menebak versi dependency terbaru. Periksa versi yang tersedia dari sumber resmi dan pilih versi yang kompatibel dengan project.
+
+14.2 Binder lifecycle
+
+Tangani seluruh kondisi:
+
+- Shizuku belum aktif.
+- Binder belum terhubung.
+- Binder berhasil terhubung.
+- Binder terputus.
+- Binder mati.
+- Permission belum diberikan.
+- Permission ditolak.
+- Permission dicabut.
+- Service perlu dihubungkan ulang.
+
+Jangan memanggil API Shizuku sebelum binder berada dalam kondisi valid.
+
+Jangan menganggap Shizuku selalu aktif setelah perangkat restart.
+
+14.3 UserService
+
+Jika Keytravia membutuhkan proses service terpisah, gunakan pendekatan UserService yang direkomendasikan dokumentasi resmi untuk kebutuhan tersebut.
+
+Jangan menggunakan API lama yang telah deprecated jika ada pendekatan resmi yang lebih baru.
+
+Jangan membuat proses shell tanpa alasan teknis.
+
+Jika menggunakan UserService, pastikan:
+
+- Service lifecycle dikelola.
+- Binder dapat dilepas.
+- Service dapat dihentikan dengan benar.
+- Permission diverifikasi.
+- Error dikembalikan ke aplikasi.
+- Tidak ada resource yang tertinggal.
+
+14.4 Batas akses Shizuku
+
+Shizuku bukan root secara otomatis.
+
+Mode ADB dan mode root memiliki tingkat akses berbeda.
+
+Jangan menganggap Shizuku dapat membaca semua data private aplikasi.
+
+Jangan mencoba melewati Android sandbox, permission system, atau perlindungan data aplikasi.
+
+Jangan menggunakan exploit, privilege escalation, atau metode bypass.
+
+Jika draft CapCut berada pada lokasi yang tidak dapat diakses melalui Shizuku atau API Android yang sah, tampilkan status keterbatasan dan minta pengguna memilih lokasi yang dapat diakses melalui SAF atau mekanisme yang didukung.
+
+Jangan mengklaim injection berhasil jika akses file belum benar-benar berhasil.
+
+---
+
+15. STAGE 6L — DRAFT FORMAT ANALYZER
+
+Sebelum mengubah draft, lakukan analisis struktur.
+
+Identifikasi format berdasarkan file aktual.
+
+Jangan menganggap semua draft CapCut menggunakan format yang sama.
+
+Buat adapter berdasarkan format yang terverifikasi.
+
+15.1 Draft Analyzer
+
+Analisis:
+
+- File utama draft.
+- Metadata.
+- Project ID.
+- Timeline.
+- Track.
+- Layer.
+- Media references.
+- Transform.
+- Effect data.
+- Keyframe.
+- Canvas.
+- Frame rate.
+- Duration.
+- Audio.
+- Unknown fields.
+
+Jangan menghapus field yang belum dipahami.
+
+Jangan menulis ulang seluruh draft dengan struktur buatan jika format aslinya belum dipahami.
+
+15.2 Format adapter
+
+Buat adapter terpisah untuk setiap format draft yang benar-benar didukung.
+
+Adapter harus:
+
+- Membaca format.
+- Memvalidasi struktur.
+- Mengubah data menjadi model internal.
+- Mempertahankan unknown fields.
+- Mengubah model internal kembali ke format target.
+- Melaporkan fitur yang tidak dapat dipertahankan.
+
+Jangan menyatakan kompatibel dengan semua versi CapCut tanpa pengujian.
+
+---
+
+16. STAGE 6M — PC TO MOBILE DRAFT CONVERSION
+
+Kembangkan sistem konversi draft dari format sumber ke format CapCut Mobile berdasarkan hasil analisis format yang nyata.
+
+Jangan mengasumsikan draft PC dan Mobile memiliki struktur identik.
+
+Lakukan:
+
+1. Identifikasi format sumber.
+2. Identifikasi format target.
+3. Analisis struktur timeline.
+4. Analisis media references.
+5. Analisis canvas.
+6. Analisis transformasi.
+7. Analisis efek.
+8. Analisis keyframe.
+9. Analisis audio.
+10. Buat mapping yang terverifikasi.
+11. Konversi data yang didukung.
+12. Pertahankan data yang tidak dapat dikonversi jika aman.
+13. Buat laporan kompatibilitas.
+
+Jika efek PC tidak memiliki padanan Mobile, tandai sebagai unsupported atau partially supported.
+
+Jangan mengganti efek secara diam-diam dengan efek yang berbeda.
+
+---
+
+17. STAGE 6N — OFFSET DAN CANVAS ADAPTATION
+
+Sediakan sistem penyesuaian offset dan canvas yang konsisten.
+
+Offset harus:
+
+- Dapat ditentukan pengguna.
+- Diterapkan pada elemen yang relevan.
+- Mempertahankan relasi antar-layer.
+- Mempertahankan timing.
+- Tidak mengubah media reference secara tidak sengaja.
+- Dapat diuji sebelum injection.
+
+Canvas adaptation harus:
+
+- Membaca canvas sumber.
+- Membaca canvas target.
+- Mempertahankan aspect ratio.
+- Menentukan scaling yang sesuai.
+- Mempertahankan posisi relatif.
+- Menghindari stretching yang tidak diinginkan.
+- Menampilkan preview sebelum diterapkan.
+
+Jangan mengubah canvas atau offset tanpa menampilkan hasil atau memberikan kontrol kepada pengguna.
+
+---
+
+18. STAGE 6O — SAFE DRAFT INJECTION ENGINE
+
+Injection harus dilakukan hanya setelah draft target dipilih dan aksesnya berhasil diverifikasi.
+
+18.1 Backup
+
+Sebelum perubahan:
+
+- Buat backup draft asli.
+- Pastikan backup berhasil dibuat.
+- Verifikasi ukuran atau hash backup.
+- Simpan metadata waktu dan sumber.
+- Berikan informasi lokasi backup kepada pengguna.
+
+Jika backup gagal, hentikan injection.
+
+Jangan melanjutkan dengan risiko kehilangan draft asli.
+
+18.2 Injection workflow
+
+Gunakan alur:
+
+1. User memilih draft.
+2. Keytravia memeriksa akses.
+3. Keytravia membaca draft.
+4. Keytravia memvalidasi format.
+5. Keytravia membuat backup.
+6. Keytravia menganalisis draft.
+7. Keytravia menyiapkan hasil konversi.
+8. Keytravia menampilkan ringkasan perubahan.
+9. User mengonfirmasi.
+10. Keytravia menulis hasil ke target yang dipilih.
+11. Keytravia memvalidasi hasil.
+12. Keytravia menampilkan status akhir.
+
+Jangan menulis file sebelum seluruh validasi penting selesai.
+
+18.3 Atomic write dan recovery
+
+Gunakan strategi penulisan yang meminimalkan risiko file rusak.
+
+Jika format dan filesystem memungkinkan:
+
+- Tulis ke temporary file.
+- Validasi temporary file.
+- Lakukan replace secara aman.
+- Simpan backup.
+- Sediakan recovery jika proses gagal.
+
+Jika atomic replacement tidak tersedia, jelaskan keterbatasannya dan gunakan strategi backup/restore yang sesuai.
+
+18.4 CapCut state
+
+Jangan memaksa menutup CapCut tanpa alasan dan tanpa konfirmasi pengguna.
+
+Jika CapCut perlu berada dalam kondisi tertentu sebelum injection:
+
+- Jelaskan alasan.
+- Minta konfirmasi.
+- Simpan data terlebih dahulu.
+- Hindari menghentikan proses secara paksa jika tidak diperlukan.
+
+Jangan menghapus cache, database, atau file lain milik CapCut.
+
+Jangan mengubah draft yang tidak dipilih.
+
+---
+
+19. STAGE 6P — UI DAN USER EXPERIENCE
+
+Pertahankan struktur navigasi Keytravia yang telah ditentukan.
+
+Semua fitur injection, draft discovery, XML tools, converter, dan proses teknis tetap berada di halaman Tools.
+
+Beranda hanya berisi:
+
+- Penjelasan singkat aplikasi.
+- Identitas Keytravia.
+- Informasi fitur utama.
+- Informasi developer.
+- Navigasi menuju Tools.
+
+Jangan memindahkan fitur injection ke beranda.
+
+19.1 Tools interface
+
+Buat UI yang jelas dan mudah digunakan untuk:
+
+- Asset analysis.
+- XML analysis.
+- Effect preview.
+- Draft discovery.
+- Shizuku connection.
+- Draft selection.
+- Draft analysis.
+- Conversion.
+- Offset.
+- Canvas adaptation.
+- Backup.
+- Injection.
+- Validation.
+- Recovery.
+
+19.2 Status UI
+
+Tampilkan status yang benar-benar berasal dari proses backend:
+
+- Idle.
+- Scanning.
+- Analyzing.
+- Waiting for permission.
+- Preparing.
+- Backing up.
+- Converting.
+- Injecting.
+- Validating.
+- Completed.
+- Failed.
+- Unsupported.
+
+Jangan menggunakan progress palsu.
+
+Jangan menampilkan “100% completed” jika proses sebenarnya belum selesai.
+
+19.3 Error handling
+
+Error harus menjelaskan:
+
+- Apa yang gagal.
+- Tahap yang gagal.
+- Penyebab yang diketahui.
+- Apakah draft asli aman.
+- Apakah backup tersedia.
+- Apa yang dapat dilakukan pengguna selanjutnya.
+
+Jangan menampilkan stack trace mentah kepada pengguna biasa. Simpan diagnostic detail untuk log developer.
+
+---
+
+20. STAGE 6Q — TESTING DAN QUALITY ASSURANCE
+
+Buat pengujian untuk seluruh fitur yang diubah.
+
+Gunakan test framework yang sudah tersedia dalam project.
+
+Tambahkan atau sempurnakan:
+
+- Unit tests.
+- Parser tests.
+- XML serialization tests.
+- Effect graph tests.
+- Keyframe tests.
+- Shader tests.
+- Golden image tests.
+- Asset registry tests.
+- Draft discovery tests.
+- Format adapter tests.
+- Backup tests.
+- Injection tests.
+- Recovery tests.
+- UI tests.
+- Regression tests.
+
+20.1 Rendering tests
+
+Bandingkan hasil render dengan expected output yang dapat diverifikasi.
+
+Uji:
+
+- Transform.
+- Zoom.
+- Blur.
+- Glow.
+- Color.
+- Mask.
+- Blend.
+- Keyframe.
+- Easing.
+- Multi-effect sequence.
+- Canvas adaptation.
+
+Jangan hanya menguji bahwa fungsi tidak crash. Uji hasilnya.
+
+20.2 Draft tests
+
+Gunakan fixture atau sample draft yang memang tersedia dan dapat digunakan secara sah.
+
+Uji:
+
+- Draft valid.
+- Draft malformed.
+- Draft tidak lengkap.
+- Field tidak dikenal.
+- Media reference hilang.
+- Canvas berbeda.
+- Offset.
+- Backup.
+- Failed write.
+- Recovery.
+- Unsupported format.
+
+Jangan menguji dengan mengubah draft pribadi pengguna tanpa izin.
+
+20.3 Regression tests
+
+Pastikan fitur Stage 5 tetap berfungsi, termasuk:
+
+- Import.
+- Parser.
+- Preview.
+- Media replacement.
+- Audio.
+- Export.
+- Transform.
+- Injection.
+- Navigasi Tools.
+- Package migration.
+
+Jika test gagal, cari penyebab sebenarnya.
+
+Jangan menghapus test, menurunkan assertion, atau membuat test menjadi selalu pass hanya untuk menyelesaikan build.
+
+---
+
+21. STAGE 6R — BUILD DAN VALIDATION
+
+Setelah implementasi:
+
+1. Jalankan Gradle sync.
+2. Periksa dependency resolution.
+3. Jalankan compile.
+4. Jalankan unit tests.
+5. Jalankan instrumented tests jika perangkat atau emulator tersedia.
+6. Jalankan lint.
+7. Periksa manifest merger.
+8. Periksa native build jika NDK digunakan.
+9. Periksa shader compilation.
+10. Periksa resource packaging.
+11. Periksa package ID.
+12. Periksa runtime permission.
+13. Periksa crash dan log error.
+14. Periksa penggunaan memory.
+15. Periksa performa preview dan export.
+
+Jangan mengklaim build sukses jika hanya membaca kode.
+
+Jangan mengklaim test berhasil jika test tidak dijalankan.
+
+Jika emulator atau perangkat tidak tersedia, jelaskan pengujian mana yang belum dapat dilakukan.
+
+---
+
+22. STAGE 6S — IMPLEMENTATION STRATEGY
+
+Kerjakan Stage 6 secara bertahap agar perubahan mudah dilacak.
+
+Phase 1 — Audit dan baseline
+
+- Audit project.
+- Audit Stage 5.
+- Audit resource.
+- Audit repository.
+- Catat baseline build dan test.
+
+Phase 2 — Asset Intelligence
+
+- Inventory.
+- Metadata.
+- Hash.
+- Dependency analysis.
+- Asset Registry.
+- Compatibility report.
+
+Phase 3 — XML Intelligence
+
+- Parser.
+- Validator.
+- Effect Analyzer.
+- Effect Registry.
+- Translator.
+- Diagnostic report.
+
+Phase 4 — Rendering Engine
+
+- Graphics abstraction.
+- Effect Graph.
+- Shader manager.
+- Transform.
+- Keyframe.
+- Compositing.
+- Preview.
+
+Phase 5 — Media dan Performance
+
+- Export pipeline.
+- Media lifecycle.
+- Cache.
+- Memory optimization.
+- Profiling.
+- Capability detection.
+
+Phase 6 — Shizuku dan Draft Discovery
+
+- Official Shizuku integration.
+- Permission flow.
+- Binder lifecycle.
+- Dynamic discovery.
+- User-selected draft.
+- Access verification.
+
+Phase 7 — Draft Analyzer dan Converter
+
+- Format detection.
+- Adapter.
+- Timeline mapping.
+- Effect mapping.
+- Canvas.
+- Offset.
+
+Phase 8 — Backup dan Injection
+
+- Backup.
+- Conversion preview.
+- User confirmation.
+- Safe write.
+- Validation.
+- Recovery.
+
+Phase 9 — UI dan Regression
+
+- Tools integration.
+- Status.
+- Error handling.
+- Stage 5 regression.
+
+Phase 10 — Final Validation
+
+- Build.
+- Tests.
+- Profiling.
+- Documentation.
+- Final report.
+
+Jangan melewati tahap audit hanya untuk langsung menambahkan fitur.
+
+Jika ada dependency antar-phase, selesaikan dependency terlebih dahulu.
+
+---
+
+23. KETENTUAN TEKNOLOGI
+
+Gunakan teknologi modern yang benar-benar cocok dengan project.
+
+Prioritas arsitektur:
+
+- Kotlin untuk Android application layer.
+- Coroutines dan Flow jika sudah sesuai dengan arsitektur project.
+- OpenGL ES untuk rendering yang kompatibel.
+- Vulkan sebagai backend opsional jika layak dan teruji.
+- GLSL ES untuk shader.
+- Skia untuk kebutuhan 2D yang sesuai.
+- MediaCodec untuk encoding/decoding.
+- C++20/NDK/JNI untuk bottleneck yang terbukti.
+- CMake untuk native build.
+- Shizuku API resmi untuk akses yang diizinkan.
+- SAF untuk user-authorized file access.
+
+Jangan menambahkan library besar tanpa kebutuhan yang jelas.
+
+Jangan menggunakan FFmpeg, OpenCV, Vulkan, atau native engine secara menyeluruh hanya demi terlihat canggih.
+
+Pilih teknologi berdasarkan kebutuhan nyata, kompatibilitas, ukuran aplikasi, performa, dan maintenance.
+
+---
+
+24. NON-NEGOTIABLE RULES
+
+1. Jangan mengasumsikan struktur repository.
+2. Jangan mengasumsikan format draft.
+3. Jangan mengasumsikan path CapCut universal.
+4. Jangan mengasumsikan semua efek Alight Motion dapat dirender.
+5. Jangan mengasumsikan Shizuku adalah root.
+6. Jangan melewati Android sandbox.
+7. Jangan menghapus data draft asli.
+8. Jangan melakukan injection tanpa backup.
+9. Jangan mengubah draft tanpa pilihan dan konfirmasi pengguna.
+10. Jangan membuat progress palsu.
+11. Jangan membuat UI placeholder yang diklaim sebagai fitur selesai.
+12. Jangan menghapus test yang gagal.
+13. Jangan mengklaim build atau test sukses tanpa menjalankannya.
+14. Jangan mengganti package ID target.
+15. Jangan menghapus fitur Stage 5 yang masih berfungsi.
+16. Jangan melakukan refactor besar tanpa alasan teknis.
+17. Jangan membuat asumsi tentang jumlah atau jenis file di repository.
+18. Jangan menampilkan unsupported feature sebagai supported.
+19. Jangan menyembunyikan error.
+20. Jangan berhenti setelah membuat rencana; implementasikan pekerjaan yang dapat dilakukan di project.
+
+---
+
+25. FINAL DELIVERABLES
+
+Setelah Stage 6 selesai, berikan laporan akhir yang mencakup:
+
+A. Project audit
+
+- Kondisi awal.
+- Masalah yang ditemukan.
+- Perubahan arsitektur.
+
+B. Asset analysis
+
+- Jenis resource yang benar-benar ditemukan.
+- Resource yang berhasil dianalisis.
+- Dependency.
+- Resource yang unsupported.
+- Asset Registry yang dibuat.
+
+C. Rendering engine
+
+- Fitur rendering yang diimplementasikan.
+- Backend yang digunakan.
+- Shader.
+- Effect Graph.
+- Keyframe.
+- Preview.
+
+D. Performance
+
+- Optimasi yang dilakukan.
+- Hasil profiling yang benar-benar tersedia.
+- Bottleneck yang masih ada.
+- Perangkat atau kondisi pengujian.
+
+E. Shizuku integration
+
+- API dan dependency yang digunakan.
+- Permission flow.
+- Binder lifecycle.
+- UserService jika digunakan.
+- Batas akses yang ditemukan.
+
+F. Draft integration
+
+- Cara draft ditemukan.
+- Format yang benar-benar didukung.
+- Proses backup.
+- Proses conversion.
+- Proses injection.
+- Validasi dan recovery.
+
+G. Testing
+
+- Build result.
+- Test result.
+- Lint result.
+- Runtime result.
+- Test yang belum dapat dijalankan.
+
+H. Remaining limitations
+
+Pisahkan dengan jelas:
+
+- Implemented.
+- Tested.
+- Partially implemented.
+- Unsupported.
+- Blocked by permission.
+- Blocked by missing format information.
+- Needs real-device verification.
+
+I. Final status
+
+Berikan status Stage 6 berdasarkan bukti nyata:
+
+- Completed.
+- Partially completed.
+- Blocked.
+
+Jangan memberikan status Completed jika fitur utama belum benar-benar berfungsi atau belum diuji.
+
+---
+
+FINAL INSTRUCTION
+
+Mulai dengan melakukan audit menyeluruh terhadap project Keytravia dan repository Assets-.
+
+Gunakan hasil audit sebagai dasar implementasi Stage 6.
+
+Utamakan sistem yang benar-benar berfungsi, akurat, aman, stabil, dan optimal pada perangkat Android nyata.
+
+Jangan hanya membuat Keytravia terlihat canggih. Bangun kemampuan teknis yang dapat dibuktikan melalui implementasi, pengujian, dan hasil yang dapat diverifikasi.

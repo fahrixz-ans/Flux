@@ -99,6 +99,11 @@ enum class EasingType {
     LINEAR,
     CUBIC_BEZIER,
     STEP,
+    ELASTIC,
+    REVERSE_ELASTIC,
+    BOUNCE,
+    CYCLIC,
+    RANDOM,
     CUSTOM
 }
 

@@ -10,6 +10,8 @@ import android.media.MediaFormat
 import android.media.MediaMetadataRetriever
 import android.media.MediaMuxer
 import android.net.Uri
+import android.os.Build
+import android.os.StatFs
 import android.os.SystemClock
 import android.view.Surface
 import androidx.core.content.FileProvider
@@ -75,7 +77,21 @@ class AndroidVideoExporter(
 
             val fallbackName = list.findEncoderForFormat(format) ?: avcEncoders.first().name
             if (matched != null) {
-                VideoEncoderCheck(isSupported = true, encoderName = matched.name)
+                val isHardware = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    matched.isHardwareAccelerated
+                } else {
+                    !matched.name.startsWith("OMX.google.", ignoreCase = true) &&
+                        !matched.name.startsWith("c2.android.", ignoreCase = true)
+                }
+                VideoEncoderCheck(
+                    isSupported = true,
+                    encoderName = matched.name,
+                    warningMessage = if (isHardware) {
+                        null
+                    } else {
+                        "Encoder H.264 perangkat lunak (${matched.name}) digunakan; proses export dapat lebih lambat."
+                    }
+                )
             } else {
                 VideoEncoderCheck(
                     isSupported = false,
@@ -108,6 +124,15 @@ class AndroidVideoExporter(
         MediaThumbnailLoader.clearCache()
 
         val exportDir = File(context.filesDir, EXPORTED_VIDEOS_DIR).apply { mkdirs() }
+        val requiredBytes = estimateRequiredStorageBytes(plan)
+        val availableBytes = runCatching { StatFs(exportDir.absolutePath).availableBytes }.getOrDefault(Long.MAX_VALUE)
+        if (availableBytes < requiredBytes) {
+            return@withContext VideoExportResult.Failed(
+                reason = "Ruang penyimpanan internal tidak mencukupi untuk export video.",
+                detail = "Butuh sekitar ${(requiredBytes / (1024 * 1024)).coerceAtLeast(1)} MB, tersisa ${availableBytes / (1024 * 1024)} MB."
+            )
+        }
+
         val tempAudioFile = File(context.cacheDir, "keytravia_export_audio_${System.currentTimeMillis()}.m4a")
         val tempMp4File = File(exportDir, ".tmp_${System.currentTimeMillis()}_$outputFileName")
         val finalMp4File = allocateUniqueFile(exportDir, outputFileName)
@@ -238,8 +263,15 @@ class AndroidVideoExporter(
             )
         } finally {
             exportMediaCache.releaseAll()
+            frameRenderer.release()
             tempAudioFile.delete()
         }
+    }
+
+    private fun estimateRequiredStorageBytes(plan: VideoExportPlan): Long {
+        val durSec = (plan.durationMs / 1000.0).coerceAtLeast(1.0)
+        val estMediaBytes = ((plan.videoBitrateBps + plan.audioBitrateBps) / 8.0 * durSec).toLong()
+        return estMediaBytes + MIN_EXPORT_SAFETY_MARGIN_BYTES
     }
 
     suspend fun copyExportedFileToSaf(internalFilePath: String, destinationSafUri: Uri): Boolean =
@@ -523,7 +555,12 @@ class AndroidVideoExporter(
                                     audioEos = true
                                     break
                                 }
-                                audioInfo.set(0, sz, sampleTime.coerceAtLeast(0L), audioExtractor.sampleFlags)
+                                val mappedAudioFlags = if ((audioExtractor.sampleFlags and MediaExtractor.SAMPLE_FLAG_SYNC) != 0) {
+                                    MediaCodec.BUFFER_FLAG_KEY_FRAME
+                                } else {
+                                    0
+                                }
+                                audioInfo.set(0, sz, sampleTime.coerceAtLeast(0L), mappedAudioFlags)
                                 muxer.writeSampleData(muxAudioTrackIndex, audioReadBuf, audioInfo)
                                 audioExtractor.advance()
                             }
@@ -653,5 +690,6 @@ class AndroidVideoExporter(
         private const val EXPORTED_VIDEOS_DIR = "exported_videos"
         private const val MAX_EOS_DRAIN_RETRIES = 200
         private const val PREVIEW_SNAPSHOT_INTERVAL_MS = 180L
+        private const val MIN_EXPORT_SAFETY_MARGIN_BYTES = 12L * 1024L * 1024L
     }
 }

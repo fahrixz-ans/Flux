@@ -131,7 +131,7 @@ fun SettingsScreen(
                         title = "Android Storage Access Framework (SAF)",
                         description = "Pembacaan XML, penambahan audio, dan penyimpanan hasil export dilakukan lokal melalui SAF tanpa izin penyimpanan luas.",
                         badgeText = stringResource(R.string.badge_phase1_ready),
-                        isSupported = true
+                        status = FeatureSupportStatus.SUPPORTED_PHASE_1
                     )
                 }
 
@@ -141,23 +141,23 @@ fun SettingsScreen(
                 ) {
                     SettingsOptionItem(
                         title = "Pemilihan Draft CapCut Tujuan (SAF)",
-                        description = "Menentukan folder draft CapCut sasaran melalui pemilih folder resmi Android.",
-                        badgeText = stringResource(R.string.badge_unsupported),
-                        isSupported = false
+                        description = "Menelusuri dan memilih folder draft CapCut Mobile atau PC secara dinamis melalui Storage Access Framework di menu Tools.",
+                        badgeText = stringResource(R.string.badge_phase1_ready),
+                        status = FeatureSupportStatus.SUPPORTED_PHASE_1
                     )
                     HorizontalDivider(color = FluxOutlineSubtle)
                     SettingsOptionItem(
-                        title = "Penyuntikan Preset sebagai Layer Tambahan",
-                        description = "Menyisipkan layer Alight Motion ke draft CapCut yang sudah ada tanpa menimpa timeline utama.",
-                        badgeText = stringResource(R.string.badge_unsupported),
-                        isSupported = false
+                        title = "Penyuntikan Preset & Konversi PC→Mobile Aman",
+                        description = "Menyisipkan layer Alight Motion atau mengadaptasi draft CapCut PC dengan mempertahankan audio dan field JSON asli.",
+                        badgeText = stringResource(R.string.badge_phase1_ready),
+                        status = FeatureSupportStatus.SUPPORTED_PHASE_1
                     )
                     HorizontalDivider(color = FluxOutlineSubtle)
                     SettingsOptionItem(
-                        title = "Backup Draft Otomatis Sebelum Perubahan",
-                        description = "Menyalin cadangan draft sebelum modifikasi dilakukan.",
-                        badgeText = stringResource(R.string.badge_unsupported),
-                        isSupported = false
+                        title = "Backup Terverifikasi SHA-256 & Rollback Otomatis",
+                        description = "Membuat cadangan terverifikasi di penyimpanan internal sebelum menulis, meminta konfirmasi pengguna, serta mendukung pemulihan.",
+                        badgeText = stringResource(R.string.badge_phase1_ready),
+                        status = FeatureSupportStatus.SUPPORTED_PHASE_1
                     )
                 }
 
@@ -169,7 +169,11 @@ fun SettingsScreen(
                         title = "Status Layanan & Izin Shizuku",
                         description = shizukuStatus.detail,
                         badgeText = shizukuStatus.state.statusLabel,
-                        isSupported = false
+                        status = when {
+                            shizukuStatus.isReady -> FeatureSupportStatus.SUPPORTED_PHASE_1
+                            shizukuStatus.isBinderAlive -> FeatureSupportStatus.PARTIAL
+                            else -> FeatureSupportStatus.UNSUPPORTED
+                        }
                     )
                 }
 
@@ -185,7 +189,7 @@ fun SettingsScreen(
                             title = capability.title,
                             description = capability.description,
                             badgeText = capability.status.label,
-                            isSupported = capability.status == FeatureSupportStatus.SUPPORTED_PHASE_1
+                            status = capability.status
                         )
                     }
                 }
@@ -206,7 +210,7 @@ fun SettingsScreen(
                             color = FluxLavender
                         )
                         Text(
-                            text = "Dikembangkan oleh Fantrative · Stage 5 (Preview Sinkron, Audio Navbar, Video Export MP4 & Optimasi Performa) · Package: ${BuildConfig.APPLICATION_ID} · Min SDK: Android 8.0 (API 26)",
+                            text = "Dikembangkan oleh Fantrative · Stage 6 (Asset Intelligence, 314 Effect Schemas, Effect Graph, Hybrid GLES/Canvas Renderer, Shizuku Discovery & Safe CapCut Injector) · Package: ${BuildConfig.APPLICATION_ID} · Min SDK: Android 8.0 (API 26)",
                             style = MaterialTheme.typography.labelSmall,
                             color = FluxTextMuted
                         )
@@ -263,10 +267,13 @@ private fun SettingsOptionItem(
     title: String,
     description: String,
     badgeText: String,
-    isSupported: Boolean
+    status: FeatureSupportStatus
 ) {
-    val badgeColor = if (isSupported) FluxEmerald else FluxAmber
-    val badgeBg = if (isSupported) FluxEmeraldContainer else FluxAmberContainer
+    val (badgeColor, badgeBg) = when (status) {
+        FeatureSupportStatus.SUPPORTED_PHASE_1 -> FluxEmerald to FluxEmeraldContainer
+        FeatureSupportStatus.PARTIAL -> FluxLavender to FluxSurfaceLow
+        FeatureSupportStatus.UNSUPPORTED -> FluxAmber to FluxAmberContainer
+    }
 
     Column(
         modifier = Modifier.fillMaxWidth(),

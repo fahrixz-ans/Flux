@@ -57,7 +57,7 @@ class XmlImportViewModel(
         xmlParser = AlightMotionXmlParser(),
         uriStorageManager = XmlUriStorageManager(application),
         converterEngine = ConverterEngine(),
-        shizukuManager = ShizukuManager(),
+        shizukuManager = ShizukuManager(application),
         mediaMappingStore = SharedPreferencesMediaMappingRepository(application),
         mediaDiscoveryResolver = MediaDiscoveryResolver(
             uriInspector = AndroidMediaUriInspector(application)
@@ -91,7 +91,7 @@ class XmlImportViewModel(
                 createLog(
                     level = LogLevel.INFO,
                     source = "System",
-                    message = "KeyTravia Stage 5 siap. Impor XML SAF, Timeline Analyzer, Media Relinker, Audio Extractor, Project Preview, dan Export Video MP4 aktif."
+                    message = "KeyTravia Stage 6 siap. Impor XML, Effect Graph (314 definisi efek), Hybrid GLES/Canvas Preview & Export MP4, serta Tools CapCut Studio aktif."
                 )
             )
         )

@@ -43,6 +43,7 @@ import com.fantrative.keytravia.playback.PlaybackEngine
 import com.fantrative.keytravia.playback.PlaybackState
 import com.fantrative.keytravia.preview.AdaptiveQualityController
 import com.fantrative.keytravia.preview.EvaluatedProjectFrame
+import com.fantrative.keytravia.preview.FrameRenderStats
 import com.fantrative.keytravia.preview.KeyframeInterpolator
 import com.fantrative.keytravia.preview.MediaRenderCache
 import com.fantrative.keytravia.preview.PreparedTimeline
@@ -115,8 +116,11 @@ class PreviewStudioViewModel(
     private val mediaInspector = AndroidMediaUriInspector(appContext, metadataReader, uriStorageManager)
     private val audioExtractor = AndroidAudioExtractor(appContext, metadataReader)
     private val audioRepository = SharedPreferencesProjectAudioRepository(appContext)
-    private val videoExporter = AndroidVideoExporter(appContext)
-    private val frameRenderer = TimelineFrameRenderer()
+    private val videoExporter = AndroidVideoExporter(
+        appContext,
+        TimelineFrameRenderer(useGpuShaders = true)
+    )
+    private val frameRenderer = TimelineFrameRenderer(useGpuShaders = true)
     private val mediaCache = MediaRenderCache(appContext)
     private val qualityController = AdaptiveQualityController.fromContext(appContext)
     private val playbackEngine = PlaybackEngine(appContext, viewModelScope)
@@ -148,6 +152,9 @@ class PreviewStudioViewModel(
 
     private val _renderResolution = MutableStateFlow(qualityController.computePreviewResolution(1080, 1920))
     val renderResolution: StateFlow<RenderResolution> = _renderResolution.asStateFlow()
+
+    private val _renderStats = MutableStateFlow(FrameRenderStats())
+    val renderStats: StateFlow<FrameRenderStats> = _renderStats.asStateFlow()
 
     private val _projectNotices = MutableStateFlow<List<UnsupportedFeatureNotice>>(emptyList())
     val projectNotices: StateFlow<List<UnsupportedFeatureNotice>> = _projectNotices.asStateFlow()
@@ -427,6 +434,7 @@ class PreviewStudioViewModel(
 
         val (evaluated, snapshotBitmap) = outcome
         _evaluatedFrame.value = evaluated
+        _renderStats.value = frameRenderer.lastRenderStats
         if (snapshotBitmap != null) {
             _previewBitmap.value = snapshotBitmap
         }
@@ -1025,6 +1033,7 @@ class PreviewStudioViewModel(
         previewRenderJob = null
         lastRenderedSignature = null
         _previewBitmap.value = null
+        frameRenderer.release()
         mediaCache.trimCache()
     }
 
@@ -1035,6 +1044,7 @@ class PreviewStudioViewModel(
         previewRenderJob?.cancel()
         playbackEngine.release()
         stopExtractedAudioPreview()
+        frameRenderer.release()
         mediaCache.releaseAll()
         workerBitmap?.recycle()
         workerBitmap = null

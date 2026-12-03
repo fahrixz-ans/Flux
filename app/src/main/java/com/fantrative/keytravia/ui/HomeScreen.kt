@@ -129,6 +129,7 @@ fun HomeScreen(
     onOpenMediaRelinker: () -> Unit,
     onOpenPreviewStudio: () -> Unit = {},
     onOpenAudioExtractor: () -> Unit = {},
+    onOpenTools: () -> Unit = {},
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -193,7 +194,7 @@ fun HomeScreen(
                                 onOpenMediaRelinker = onOpenMediaRelinker,
                                 onOpenPreviewStudio = onOpenPreviewStudio,
                                 onOpenAudioExtractor = onOpenAudioExtractor,
-                                onConvertNotSupported = viewModel::onConvertNotSupportedClicked
+                                onOpenTools = onOpenTools
                             )
                             StatusPanelCard(state = uiState)
                         }
@@ -253,7 +254,7 @@ fun HomeScreen(
                                 onOpenMediaRelinker = onOpenMediaRelinker,
                                 onOpenPreviewStudio = onOpenPreviewStudio,
                                 onOpenAudioExtractor = onOpenAudioExtractor,
-                                onConvertNotSupported = viewModel::onConvertNotSupportedClicked
+                                onOpenTools = onOpenTools
                             )
 
                             StatusPanelCard(state = uiState)
@@ -331,7 +332,7 @@ private fun BrandHeader(
                         border = BorderStroke(1.dp, FluxOutline)
                     ) {
                         Text(
-                            text = "Stage 5",
+                            text = "Stage 6",
                             style = MaterialTheme.typography.labelSmall,
                             color = FluxLavender,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
@@ -552,7 +553,7 @@ private fun ActionButtonsCard(
     onOpenMediaRelinker: () -> Unit,
     onOpenPreviewStudio: () -> Unit,
     onOpenAudioExtractor: () -> Unit,
-    onConvertNotSupported: () -> Unit
+    onOpenTools: () -> Unit
 ) {
     Card(
         shape = MaterialTheme.shapes.large,
@@ -726,14 +727,9 @@ private fun ActionButtonsCard(
             }
 
             OutlinedButton(
-                onClick = onConvertNotSupported,
-                enabled = false,
+                onClick = onOpenTools,
                 shape = RoundedCornerShape(14.dp),
-                border = BorderStroke(1.dp, FluxOutlineSubtle),
-                colors = ButtonDefaults.outlinedButtonColors(
-                    disabledContainerColor = FluxSurfaceLow,
-                    disabledContentColor = FluxTextMuted
-                ),
+                border = BorderStroke(1.dp, FluxOutline),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 13.dp),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -743,20 +739,20 @@ private fun ActionButtonsCard(
                 Icon(
                     imageVector = Icons.Default.MovieCreation,
                     contentDescription = stringResource(R.string.cd_convert_icon),
-                    tint = FluxTextMuted,
+                    tint = FluxLavender,
                     modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(
                     text = stringResource(R.string.btn_convert_capcut),
                     style = MaterialTheme.typography.labelLarge,
-                    color = FluxTextMuted
+                    color = FluxTextPrimary
                 )
                 Spacer(modifier = Modifier.weight(1f))
                 StatusPill(
-                    text = stringResource(R.string.badge_unsupported),
-                    textColor = FluxAmber,
-                    containerColor = FluxAmberContainer
+                    text = "Stage 6",
+                    textColor = FluxEmerald,
+                    containerColor = FluxEmeraldContainer
                 )
             }
         }

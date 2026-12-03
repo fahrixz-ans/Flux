@@ -17,6 +17,7 @@ data class ActivityLogEntry(
 
 enum class FeatureSupportStatus(val label: String) {
     SUPPORTED_PHASE_1("Aktif"),
+    PARTIAL("Sebagian"),
     UNSUPPORTED("Belum didukung")
 }
 

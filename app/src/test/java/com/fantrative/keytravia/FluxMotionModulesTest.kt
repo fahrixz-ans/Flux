@@ -23,12 +23,12 @@ import org.junit.Test
 class FluxMotionModulesTest {
 
     @Test
-    fun `converter engine reports Stage 2-5 active and CapCut export unsupported honestly`() {
+    fun `converter engine reports Stage 6 active and partial capabilities honestly`() {
         val engine = ConverterEngine()
         val capabilities = engine.getCapabilities()
 
         assertTrue(capabilities.any { it.status == FeatureSupportStatus.SUPPORTED_PHASE_1 })
-        assertTrue(capabilities.any { it.status == FeatureSupportStatus.UNSUPPORTED })
+        assertTrue(capabilities.any { it.status == FeatureSupportStatus.PARTIAL })
 
         val sampleProject = MotionProject(
             title = "Test Motion",
@@ -48,32 +48,32 @@ class FluxMotionModulesTest {
         val result = engine.evaluateAndPrepareConversion(sampleProject)
         assertTrue(result is ConversionResult.Unsupported)
         val unsupported = result as ConversionResult.Unsupported
-        assertEquals("Belum didukung", unsupported.headline)
-        assertTrue(unsupported.pendingModules.isNotEmpty())
+        assertTrue(unsupported.headline.isNotBlank())
+        assertTrue(unsupported.detail.contains("layer", ignoreCase = true))
     }
 
     @Test
-    fun `capcut builder injector and shizuku manager report honest unavailable status`() {
+    fun `capcut builder injector and shizuku manager expose Stage 6 capabilities and guardrails`() {
         val builder = CapCutDraftBuilder()
-        assertFalse(builder.isAvailable())
-        val buildResult = builder.buildDraftStructure(
-            CapCutDraftSpec("Draft", 1080, 1920, 60, 3000L, 2),
+        assertTrue(builder.isAvailable())
+        val emptyBuildResult = builder.buildDraftStructure(
+            CapCutDraftSpec("Draft", 1080, 1920, 60, 3000L, 0),
             emptyList()
         )
-        assertTrue(buildResult is DraftBuildResult.Unsupported)
+        assertTrue(emptyBuildResult is DraftBuildResult.Unsupported)
 
         val injector = DraftInjector()
-        assertFalse(injector.isAvailable())
+        assertTrue(injector.isAvailable())
         val injectResult = injector.injectIntoDraft(
             target = null,
             mode = InjectionMode.CREATE_NEW_DRAFT,
             backupPolicy = BackupPolicy(autoBackupBeforeModify = true)
         )
-        assertTrue(injectResult is InjectionResult.Unsupported)
+        assertTrue(injectResult is InjectionResult.Failed)
 
         val shizuku = ShizukuManager().checkStatus()
-        assertEquals(ShizukuState.NOT_INTEGRATED, shizuku.state)
-        assertEquals("Belum didukung", shizuku.state.statusLabel)
+        assertEquals(ShizukuState.UNAVAILABLE, shizuku.state)
+        assertEquals("Tidak aktif / Belum terpasang", shizuku.state.statusLabel)
     }
 
     @Test

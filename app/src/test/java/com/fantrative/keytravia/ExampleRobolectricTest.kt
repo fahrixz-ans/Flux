@@ -301,4 +301,31 @@ class ExampleRobolectricTest {
             .performScrollTo()
             .assertIsDisplayed()
     }
+
+    @Test
+    fun `home convert button navigates cleanly to Stage 6 Tools Studio tabs`() {
+        composeTestRule.setContent {
+            KeyTraviaApp()
+        }
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithTag("convert_button")
+            .performScrollTo()
+            .assertIsDisplayed()
+            .performClick()
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithTag("tools_tab_capcut_studio").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("tools_tab_effect_graph").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("tools_tab_asset_scan").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("scan_asset_folder_button").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("tools_back_button").performClick()
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithTag("pick_xml_button")
+            .performScrollTo()
+            .assertIsDisplayed()
+    }
 }

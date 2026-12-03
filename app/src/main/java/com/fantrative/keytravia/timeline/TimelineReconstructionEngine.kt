@@ -406,7 +406,9 @@ class TimelineReconstructionEngine {
                 val relMs = if (layerDurationMs != null && layerDurationMs > 0) {
                     (num * layerDurationMs).roundToLong()
                 } else null
-                val absMs = if (layerStartMs != null && relMs != null) layerStartMs + relMs else null
+                val absMs = if (layerStartMs != null && relMs != null) {
+                    (layerStartMs + relMs).coerceAtLeast(0L)
+                } else null
                 kf.copy(
                     normalizedTime = num,
                     relativeTimeMs = relMs,
@@ -417,7 +419,7 @@ class TimelineReconstructionEngine {
                 val absMs = num.roundToLong()
                 val relMs = if (layerStartMs != null && absMs >= layerStartMs) absMs - layerStartMs else absMs
                 val norm = if (layerDurationMs != null && layerDurationMs > 0) {
-                    (relMs.toDouble() / layerDurationMs.toDouble()).coerceIn(0.0, 1.0)
+                    relMs.toDouble() / layerDurationMs.toDouble()
                 } else null
                 kf.copy(
                     normalizedTime = norm,
@@ -429,7 +431,7 @@ class TimelineReconstructionEngine {
                 val ms = (num * 1000.0).roundToLong()
                 val absMs = if (layerStartMs != null) layerStartMs + ms else ms
                 val norm = if (layerDurationMs != null && layerDurationMs > 0) {
-                    (ms.toDouble() / layerDurationMs.toDouble()).coerceIn(0.0, 1.0)
+                    ms.toDouble() / layerDurationMs.toDouble()
                 } else null
                 kf.copy(
                     normalizedTime = norm,

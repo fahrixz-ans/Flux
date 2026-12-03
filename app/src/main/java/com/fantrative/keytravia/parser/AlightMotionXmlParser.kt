@@ -1,5 +1,6 @@
 package com.fantrative.keytravia.parser
 
+import com.fantrative.keytravia.effects.EffectRegistry
 import com.fantrative.keytravia.model.CanvasSize
 import com.fantrative.keytravia.model.CubicBezierControlPoints
 import com.fantrative.keytravia.model.EasingType
@@ -381,19 +382,27 @@ class AlightMotionXmlParser(
                 return
             }
 
-            if ((tag == "asset" || (insideResourcesBlock && tag in setOf("media", "image", "video", "audio"))) &&
+            val isRootMediaPoolEntry = tag == "media" &&
+                layerStack.isEmpty() &&
+                attr(attributes, "startTime", "start", "endTime", "end", "inTime", "outTime", "id") == null &&
+                attr(attributes, "uri", "src", "sig", "infoUpdated") != null
+
+            if ((tag == "asset" || isRootMediaPoolEntry ||
+                    (insideResourcesBlock && tag in setOf("media", "image", "video", "audio"))) &&
                 layerStack.isEmpty()
             ) {
-                val assetId = attr(attributes, "id", "assetId")
+                val uriKey = attr(attributes, "uri", "src")
+                val assetId = attr(attributes, "id", "assetId") ?: uriKey
                 val ref = extractMediaReference(
                     attributes = attributes,
                     tag = tag,
                     layerId = assetId,
-                    layerName = attr(attributes, "name", "label", "title"),
+                    layerName = attr(attributes, "name", "label", "title", "filename"),
                     fallbackId = assetId ?: "asset_${sceneAssets.size + 1}"
                 )
-                if (assetId != null && ref != null) {
-                    sceneAssets[assetId] = ref
+                if (ref != null) {
+                    if (assetId != null) sceneAssets[assetId] = ref
+                    if (!uriKey.isNullOrBlank()) sceneAssets[uriKey] = ref
                 }
                 return
             }
@@ -638,8 +647,63 @@ class AlightMotionXmlParser(
                     )
                 }
 
+                tag == "fillcolor" -> {
+                    val cVal = attr(attributes, "value", "color")
+                    if (!cVal.isNullOrBlank()) {
+                        currentLayer.extraTransformProperties["fillColor"] = cVal
+                    }
+                    propertyStack.addLast(
+                        MutablePropertyContext(
+                            name = "fillColor",
+                            category = KeyframePropertyCategory.TRANSFORM,
+                            effectId = null,
+                            elementDepth = currentDepth
+                        )
+                    )
+                }
+
+                tag == "gradient" -> {
+                    attr(attributes, "type")?.let { currentLayer.extraTransformProperties["gradientType"] = it }
+                    attr(attributes, "startColor")?.let { currentLayer.extraTransformProperties["gradientStartColor"] = it }
+                    attr(attributes, "endColor")?.let { currentLayer.extraTransformProperties["gradientEndColor"] = it }
+                    attr(attributes, "start")?.let { currentLayer.extraTransformProperties["gradientStart"] = it }
+                    attr(attributes, "end")?.let { currentLayer.extraTransformProperties["gradientEnd"] = it }
+                }
+
+                tag == "stroke" -> {
+                    attr(attributes, "color", "value")?.let { currentLayer.extraTransformProperties["strokeColor"] = it }
+                    attr(attributes, "size", "width", "strokeWidth")?.let { currentLayer.extraTransformProperties["strokeWidth"] = it }
+                }
+
+                tag == "gain" -> {
+                    val gVal = attr(attributes, "value")
+                    if (!gVal.isNullOrBlank()) {
+                        currentLayer.extraTransformProperties["gain"] = gVal
+                    }
+                    propertyStack.addLast(
+                        MutablePropertyContext(
+                            name = "gain",
+                            category = KeyframePropertyCategory.OTHER,
+                            effectId = null,
+                            elementDepth = currentDepth
+                        )
+                    )
+                }
+
+                tag == "content" -> {
+                    val rawAttrs = linkedMapOf<String, String>()
+                    collectAttributes(attributes, rawAttrs)
+                    unknownNodeStack.addLast(
+                        MutableUnknownNodeBuilder(
+                            tagName = rawTag,
+                            attributes = rawAttrs,
+                            elementDepth = currentDepth
+                        )
+                    )
+                }
+
                 tag in setOf("source", "asset", "mediaref", "fillimage") -> {
-                    updateLayerMediaFromChild(currentLayer, attr(attributes, "src", "uri", "path", "ref"), attributes, tag)
+                    updateLayerMediaFromChild(currentLayer, attr(attributes, "src", "uri", "path", "ref", "value"), attributes, tag)
                 }
 
                 tag == "mask" -> {
@@ -648,6 +712,9 @@ class AlightMotionXmlParser(
 
                 tag == "path" || tag == "vector" || tag == "shape_path" -> {
                     currentLayer.pathElementCount++
+                    attr(attributes, "d", "path", "data")?.let {
+                        currentLayer.extraTransformProperties["pathData"] = it
+                    }
                     if (currentLayer.type == LayerType.SHAPE) {
                         currentLayer.type = LayerType.VECTOR
                     }
@@ -720,6 +787,9 @@ class AlightMotionXmlParser(
                 } else {
                     val activeEffect = effectStack.lastOrNull()
                     val activeLayer = layerStack.lastOrNull()
+                    if (activeLayer != null && tag == "content" && !completedUnknown.textContent.isNullOrBlank()) {
+                        activeLayer.extraTransformProperties["text"] = completedUnknown.textContent
+                    }
                     when {
                         activeEffect != null -> activeEffect.unknownChildren.add(completedUnknown)
                         activeLayer != null -> activeLayer.unknownChildren.add(completedUnknown)
@@ -992,15 +1062,16 @@ class AlightMotionXmlParser(
     ): MediaReference? {
         val uriOrPath = attr(
             attributes,
-            "src", "uri", "mediaUri", "path", "source", "file", "filePath", "asset", "ref", "res"
+            "fillImage", "src", "uri", "mediaUri", "path", "source", "file", "filePath", "asset", "ref", "res"
         )?.takeIf { it.isNotBlank() }
         val explicitFileName = attr(attributes, "fileName", "filename", "mediaName")?.takeIf { it.isNotBlank() }
-        val mimeType = attr(attributes, "mimeType", "mime")?.takeIf { it.isNotBlank() }
-        val rawType = attr(attributes, "mediaType", "type")?.lowercase()
+        val mimeType = attr(attributes, "mimeType", "mime", "type")?.takeIf { it.contains('/') }
+        val rawType = attr(attributes, "mediaType", "type", "fillType")?.lowercase()
         val isEmbedded = attr(attributes, "embedded")?.equals("true", ignoreCase = true) == true ||
             uriOrPath?.startsWith("data:", ignoreCase = true) == true
 
-        val isMediaLayer = tag in setOf("media", "image", "video", "audio", "asset")
+        val isMediaLayer = tag in setOf("media", "image", "video", "audio", "asset") ||
+            (tag == "shape" && attr(attributes, "fillType")?.equals("media", ignoreCase = true) == true)
         if (!isMediaLayer && uriOrPath == null && explicitFileName == null) {
             return null
         }
@@ -1118,12 +1189,18 @@ class AlightMotionXmlParser(
             lower.contains("linear") -> EasingType.LINEAR
             bezier != null || lower.contains("cubic") || lower.contains("bezier") -> EasingType.CUBIC_BEZIER
             lower.contains("step") || lower.contains("hold") -> EasingType.STEP
+            lower.contains("reverse") && lower.contains("elastic") -> EasingType.REVERSE_ELASTIC
+            lower.contains("elastic") -> EasingType.ELASTIC
+            lower.contains("bounce") -> EasingType.BOUNCE
+            lower.contains("cyclic") || lower.contains("osc") -> EasingType.CYCLIC
+            lower.contains("random") -> EasingType.RANDOM
             else -> EasingType.CUSTOM
         }
         return type to bezier
     }
 
     private fun resolveEffectCategory(effectId: String): String? {
+        EffectRegistry.resolveCategoryLabel(effectId)?.let { return it }
         val clean = effectId.substringAfterLast('.').lowercase().replace("_", "").replace("-", "")
         KNOWN_EFFECT_CATEGORIES.entries.firstOrNull { (key, _) ->
             clean.contains(key)

@@ -21,6 +21,7 @@ object KeyTraviaRoutes {
     const val MEDIA_RELINKER = "media_relinker"
     const val PREVIEW_STUDIO = "preview_studio"
     const val AUDIO_EXTRACTOR = "audio_extractor"
+    const val TOOLS = "tools"
     const val SETTINGS = "settings"
 }
 
@@ -34,6 +35,11 @@ fun KeyTraviaApp(
     timelineAnalysisViewModel: TimelineAnalysisViewModel = viewModel(),
     previewStudioViewModel: PreviewStudioViewModel = viewModel(
         factory = PreviewStudioViewModel.Factory(
+            LocalContext.current.applicationContext as Application
+        )
+    ),
+    toolsViewModel: ToolsViewModel = viewModel(
+        factory = ToolsViewModel.Factory(
             LocalContext.current.applicationContext as Application
         )
     )
@@ -73,6 +79,11 @@ fun KeyTraviaApp(
                     },
                     onOpenAudioExtractor = {
                         navController.navigate(KeyTraviaRoutes.AUDIO_EXTRACTOR) {
+                            launchSingleTop = true
+                        }
+                    },
+                    onOpenTools = {
+                        navController.navigate(KeyTraviaRoutes.TOOLS) {
                             launchSingleTop = true
                         }
                     },
@@ -144,6 +155,15 @@ fun KeyTraviaApp(
                     onAddToAudioTimeline = {
                         previewStudioViewModel.addExtractedAudioToTimeline()
                     },
+                    onNavigateBack = {
+                        navController.popBackStack()
+                    }
+                )
+            }
+            composable(KeyTraviaRoutes.TOOLS) {
+                ToolsScreen(
+                    activeTimeline = uiState.projectTimeline,
+                    toolsViewModel = toolsViewModel,
                     onNavigateBack = {
                         navController.popBackStack()
                     }

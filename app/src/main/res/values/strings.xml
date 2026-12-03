@@ -12,7 +12,7 @@
     <string name="btn_open_media_relinker">Buka Media Relinker</string>
     <string name="btn_open_preview_studio">Buka Project Preview &amp; Audio</string>
     <string name="btn_open_audio_extractor">Ekstrak Audio dari Video</string>
-    <string name="btn_convert_capcut">Convert ke CapCut</string>
+    <string name="btn_convert_capcut">Buka Tools &amp; CapCut Studio</string>
     <string name="btn_settings">Pengaturan</string>
     <string name="btn_clear_log">Bersihkan Log</string>
     <string name="btn_back">Kembali</string>

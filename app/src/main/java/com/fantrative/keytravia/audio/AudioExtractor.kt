@@ -351,7 +351,11 @@ class AndroidAudioExtractor(
                     if (sampleTime >= lastPts) {
                         bufferInfo.size = sampleSize
                         bufferInfo.presentationTimeUs = sampleTime
-                        bufferInfo.flags = extractor.sampleFlags
+                        bufferInfo.flags = if ((extractor.sampleFlags and MediaExtractor.SAMPLE_FLAG_SYNC) != 0) {
+                            MediaCodec.BUFFER_FLAG_KEY_FRAME
+                        } else {
+                            0
+                        }
                         muxer.writeSampleData(muxTrack, buffer, bufferInfo)
                         lastPts = sampleTime
                     }
