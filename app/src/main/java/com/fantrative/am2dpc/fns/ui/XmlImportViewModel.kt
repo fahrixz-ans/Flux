@@ -91,7 +91,7 @@ class XmlImportViewModel(
                 createLog(
                     level = LogLevel.INFO,
                     source = "System",
-                    message = "AM2DPC Stage 4 siap. Impor XML SAF, Timeline Reconstruction, Media Relinker, dan Project Validator aktif."
+                    message = "AM2DPC Stage 5 siap. Impor XML SAF, Timeline Analyzer, Media Relinker, Audio Extractor, Basic Preview, dan Video Export MP4 aktif."
                 )
             )
         )
@@ -705,7 +705,7 @@ class XmlImportViewModel(
         appendLog(
             LogLevel.WARNING,
             "Converter",
-            "Convert ke CapCut belum didukung pada Stage 4 (AM2DPC). Fokus tahap ini adalah Media Relinker, XML Optimization, dan Project Validation."
+            "Convert ke CapCut belum didukung pada Stage 5 (AM2DPC). Gunakan Basic Project Preview & Export Video MP4 untuk meninjau hasil saat ini."
         )
     }
 

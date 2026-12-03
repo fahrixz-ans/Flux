@@ -11,6 +11,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
+import com.fantrative.am2dpc.fns.audio.AudioExtractionHelper
 import com.fantrative.am2dpc.fns.media.MediaAvailabilityStatus
 import com.fantrative.am2dpc.fns.media.MediaItemState
 import com.fantrative.am2dpc.fns.media.RelinkSummary
@@ -18,7 +19,11 @@ import com.fantrative.am2dpc.fns.model.MediaType
 import com.fantrative.am2dpc.fns.parser.AlightMotionXmlParser
 import com.fantrative.am2dpc.fns.parser.DetailedXmlParseResult
 import com.fantrative.am2dpc.fns.ui.Am2dpcApp
+import com.fantrative.am2dpc.fns.ui.AudioExtractionUiState
+import com.fantrative.am2dpc.fns.ui.AudioExtractorScreen
 import com.fantrative.am2dpc.fns.ui.MediaRelinkerScreen
+import com.fantrative.am2dpc.fns.ui.PreviewStudioScreen
+import com.fantrative.am2dpc.fns.ui.PreviewStudioViewModel
 import com.fantrative.am2dpc.fns.ui.TimelineAnalysisScreen
 import com.fantrative.am2dpc.fns.ui.theme.FluxMotionTheme
 import org.junit.Assert.assertEquals
@@ -61,6 +66,9 @@ class ExampleRobolectricTest {
             .performScrollTo()
             .assertIsDisplayed()
         composeTestRule.onNodeWithTag("analyze_xml_button")
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithTag("open_audio_extractor_button")
             .performScrollTo()
             .assertIsDisplayed()
         composeTestRule.onNodeWithTag("convert_button")
@@ -197,5 +205,75 @@ class ExampleRobolectricTest {
         composeTestRule.waitForIdle()
 
         composeTestRule.onNodeWithTag("confirm_relink_overwrite_button").assertIsDisplayed()
+    }
+
+    @Test
+    fun `audio extractor and preview studio screens render Stage 5 controls cleanly`() {
+        val sampleXml = """
+            <scene title="Stage 5 Preview Check" width="1080" height="1920" fps="30" totalTime="2500">
+                <shape id="1" label="Stage 5 Shape" startTime="0" endTime="2500">
+                    <transform>
+                        <location value="540,960,0" />
+                    </transform>
+                </shape>
+            </scene>
+        """.trimIndent()
+        val parsed = AlightMotionXmlParser().parseDetailed(sampleXml.byteInputStream()) as DetailedXmlParseResult.Success
+        val app = ApplicationProvider.getApplicationContext<android.app.Application>()
+        val studioVm = PreviewStudioViewModel(app)
+
+        composeTestRule.setContent {
+            FluxMotionTheme {
+                PreviewStudioScreen(
+                    timeline = parsed.timeline,
+                    mediaItems = emptyList(),
+                    studioViewModel = studioVm,
+                    onOpenAudioExtractor = {},
+                    onNavigateBack = {}
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithTag("preview_viewport_card").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("preview_playback_controls").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("open_export_dialog_button").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("preview_tab_audio").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("audio_timeline_section").assertIsDisplayed()
+
+        assertEquals(
+            "demo_clip_audio.m4a",
+            AudioExtractionHelper.sanitizeOutputFileName("demo_clip.mp4")
+        )
+    }
+
+    @Test
+    fun `audio extractor screen renders picker and extraction controls`() {
+        composeTestRule.setContent {
+            FluxMotionTheme {
+                AudioExtractorScreen(
+                    state = AudioExtractionUiState(
+                        sourceFileName = "sample_video.mp4",
+                        sourceSizeBytes = 2_048_000L,
+                        outputFileName = "sample_video_audio.m4a"
+                    ),
+                    hasActiveProject = true,
+                    onPickVideo = {},
+                    onOutputFileNameChange = {},
+                    onStartExtraction = {},
+                    onCancelExtraction = {},
+                    onToggleAudioPlayback = {},
+                    onStopAudioPlayback = {},
+                    onSaveToSaf = {},
+                    onAddToAudioTimeline = {},
+                    onNavigateBack = {}
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithTag("pick_video_for_audio_button").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("start_audio_extraction_button").assertIsDisplayed()
     }
 }

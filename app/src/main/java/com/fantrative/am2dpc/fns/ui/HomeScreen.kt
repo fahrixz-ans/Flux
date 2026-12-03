@@ -33,6 +33,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.TextSnippet
 import androidx.compose.material.icons.filled.Analytics
 import androidx.compose.material.icons.filled.AspectRatio
+import androidx.compose.material.icons.filled.AudioFile
 import androidx.compose.material.icons.filled.Audiotrack
 import androidx.compose.material.icons.filled.AutoAwesomeMotion
 import androidx.compose.material.icons.filled.CheckCircle
@@ -47,6 +48,7 @@ import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.MovieCreation
 import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.Polyline
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Settings
@@ -125,6 +127,8 @@ fun HomeScreen(
     viewModel: XmlImportViewModel,
     onOpenTimelineAnalyzer: (String?) -> Unit,
     onOpenMediaRelinker: () -> Unit,
+    onOpenPreviewStudio: () -> Unit = {},
+    onOpenAudioExtractor: () -> Unit = {},
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -187,6 +191,8 @@ fun HomeScreen(
                                 onAnalyzeXml = viewModel::onAnalyzeXmlClicked,
                                 onOpenTimelineAnalyzer = { onOpenTimelineAnalyzer(null) },
                                 onOpenMediaRelinker = onOpenMediaRelinker,
+                                onOpenPreviewStudio = onOpenPreviewStudio,
+                                onOpenAudioExtractor = onOpenAudioExtractor,
                                 onConvertNotSupported = viewModel::onConvertNotSupportedClicked
                             )
                             StatusPanelCard(state = uiState)
@@ -245,6 +251,8 @@ fun HomeScreen(
                                 onAnalyzeXml = viewModel::onAnalyzeXmlClicked,
                                 onOpenTimelineAnalyzer = { onOpenTimelineAnalyzer(null) },
                                 onOpenMediaRelinker = onOpenMediaRelinker,
+                                onOpenPreviewStudio = onOpenPreviewStudio,
+                                onOpenAudioExtractor = onOpenAudioExtractor,
                                 onConvertNotSupported = viewModel::onConvertNotSupportedClicked
                             )
 
@@ -323,7 +331,7 @@ private fun BrandHeader(
                         border = BorderStroke(1.dp, FluxOutline)
                     ) {
                         Text(
-                            text = "Stage 4",
+                            text = "Stage 5",
                             style = MaterialTheme.typography.labelSmall,
                             color = FluxLavender,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
@@ -542,6 +550,8 @@ private fun ActionButtonsCard(
     onAnalyzeXml: () -> Unit,
     onOpenTimelineAnalyzer: () -> Unit,
     onOpenMediaRelinker: () -> Unit,
+    onOpenPreviewStudio: () -> Unit,
+    onOpenAudioExtractor: () -> Unit,
     onConvertNotSupported: () -> Unit
 ) {
     Card(
@@ -617,6 +627,31 @@ private fun ActionButtonsCard(
                         style = MaterialTheme.typography.labelLarge
                     )
                 }
+
+                Button(
+                    onClick = onOpenPreviewStudio,
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = FluxEmerald,
+                        contentColor = FluxBackground
+                    ),
+                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 14.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .minimumInteractiveComponentSize()
+                        .testTag("open_preview_studio_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.PlayCircle,
+                        contentDescription = stringResource(R.string.cd_preview_studio_icon),
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Text(
+                        text = stringResource(R.string.btn_open_preview_studio),
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                }
             }
 
             if (canOpenMediaRelinker) {
@@ -658,6 +693,36 @@ private fun ActionButtonsCard(
                         containerColor = if (relinkSummary.unresolvedCount > 0) FluxAmberContainer else FluxEmeraldContainer
                     )
                 }
+            }
+
+            OutlinedButton(
+                onClick = onOpenAudioExtractor,
+                shape = RoundedCornerShape(14.dp),
+                border = BorderStroke(1.dp, FluxOutline),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 13.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .minimumInteractiveComponentSize()
+                    .testTag("open_audio_extractor_button")
+            ) {
+                Icon(
+                    imageVector = Icons.Default.AudioFile,
+                    contentDescription = stringResource(R.string.cd_audio_extractor_icon),
+                    tint = FluxLavender,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(10.dp))
+                Text(
+                    text = stringResource(R.string.btn_open_audio_extractor),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = FluxTextPrimary
+                )
+                Spacer(modifier = Modifier.weight(1f))
+                StatusPill(
+                    text = stringResource(R.string.badge_phase1_ready),
+                    textColor = FluxEmerald,
+                    containerColor = FluxEmeraldContainer
+                )
             }
 
             OutlinedButton(

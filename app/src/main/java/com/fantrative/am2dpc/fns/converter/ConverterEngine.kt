@@ -46,6 +46,18 @@ class ConverterEngine(
             status = FeatureSupportStatus.SUPPORTED_PHASE_1
         ),
         PipelineCapability(
+            id = "audio_extraction_timeline",
+            title = "Ekstraksi Audio Video & Audio Timeline",
+            description = "Ekstraksi audio dari video via MediaExtractor/MediaMuxer/MediaCodec, manajemen track audio (trim, volume, mute, waveform PCM), sinkronisasi durasi project.",
+            status = FeatureSupportStatus.SUPPORTED_PHASE_1
+        ),
+        PipelineCapability(
+            id = "basic_preview_video_export",
+            title = "Basic Project Preview & Export Video MP4",
+            description = "Pemutaran sinkron master clock + AudioTrack, evaluasi keyframe & transformasi Canvas adaptif, dan export MP4 (H.264 + AAC) via SAF.",
+            status = FeatureSupportStatus.SUPPORTED_PHASE_1
+        ),
+        PipelineCapability(
             id = "transform_mapping",
             title = "Konversi Posisi, Skala, Rotasi & Opacity",
             description = "Pemetaan koordinat dan transformasi dasar Alight Motion ke CapCut.",

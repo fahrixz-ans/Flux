@@ -206,7 +206,7 @@ fun SettingsScreen(
                             color = FluxLavender
                         )
                         Text(
-                            text = "Stage 4 (Media Relinker, XML Optimization & Validator) · Package: ${BuildConfig.APPLICATION_ID} · Minimum SDK: Android 8.0 (API 26)",
+                            text = "Stage 5 (Audio Timeline, Basic Preview, Video Export MP4 & Optimasi Performa) · Package: ${BuildConfig.APPLICATION_ID} · Minimum SDK: Android 8.0 (API 26)",
                             style = MaterialTheme.typography.labelSmall,
                             color = FluxTextMuted
                         )

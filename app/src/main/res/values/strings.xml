@@ -10,6 +10,8 @@
     <string name="btn_analyze_xml">Analisis XML</string>
     <string name="btn_open_timeline_analyzer">Buka Timeline Analyzer</string>
     <string name="btn_open_media_relinker">Buka Media Relinker</string>
+    <string name="btn_open_preview_studio">Buka Project Preview &amp; Audio</string>
+    <string name="btn_open_audio_extractor">Ekstrak Audio dari Video</string>
     <string name="btn_convert_capcut">Convert ke CapCut</string>
     <string name="btn_settings">Pengaturan</string>
     <string name="btn_clear_log">Bersihkan Log</string>
@@ -52,6 +54,12 @@
     <string name="media_relinker_title">Media Relinker</string>
     <string name="media_relinker_subtitle">Verifikasi aksesibilitas &amp; tautkan ulang media Alight Motion melalui SAF</string>
 
+    <!-- Preview Studio & Audio Extractor (Stage 5) -->
+    <string name="preview_studio_title">Basic Project Preview</string>
+    <string name="preview_studio_subtitle">Preview sinkron audio-visual, audio timeline, &amp; export video MP4</string>
+    <string name="audio_extractor_title">Audio Extractor</string>
+    <string name="audio_extractor_subtitle">Ekstrak trek audio asli dari file video melalui SAF (MediaExtractor / MediaMuxer)</string>
+
     <!-- Status Panel & Log -->
     <string name="section_status_panel">Status Proses</string>
     <string name="section_activity_log">Log Aktivitas</string>
@@ -76,5 +84,7 @@
     <string name="cd_analyze_xml_icon">Ikon analisis XML</string>
     <string name="cd_timeline_icon">Ikon timeline analyzer</string>
     <string name="cd_relinker_icon">Ikon media relinker</string>
+    <string name="cd_preview_studio_icon">Ikon preview dan audio project</string>
+    <string name="cd_audio_extractor_icon">Ikon ekstrak audio dari video</string>
     <string name="cd_convert_icon">Ikon konversi ke CapCut</string>
 </resources>
