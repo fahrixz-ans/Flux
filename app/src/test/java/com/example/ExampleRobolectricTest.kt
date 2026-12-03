@@ -6,6 +6,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import com.fahrixz.fluxmotion.ui.FluxMotionApp
 import org.junit.Assert.assertEquals
@@ -36,20 +37,42 @@ class ExampleRobolectricTest {
         }
         composeTestRule.waitForIdle()
 
-        composeTestRule.onNodeWithText("Flux Motion").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Move Your Motion. Keep It Editable.").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("pick_xml_button").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("analyze_xml_button").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("convert_button").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("status_panel_card").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Flux Motion")
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithText("Move Your Motion. Keep It Editable.")
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithTag("pick_xml_button")
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithTag("analyze_xml_button")
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithTag("convert_button")
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithTag("status_panel_card")
+            .performScrollTo()
+            .assertIsDisplayed()
 
-        composeTestRule.onNodeWithTag("settings_button").performClick()
+        composeTestRule.onNodeWithTag("settings_button")
+            .performScrollTo()
+            .assertIsDisplayed()
+            .performClick()
         composeTestRule.waitForIdle()
 
-        composeTestRule.onNodeWithText("Pengaturan").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("back_button").performClick()
+        composeTestRule.onNodeWithText("Pengaturan")
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithTag("back_button")
+            .performScrollTo()
+            .assertIsDisplayed()
+            .performClick()
         composeTestRule.waitForIdle()
 
-        composeTestRule.onNodeWithTag("pick_xml_button").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("pick_xml_button")
+            .performScrollTo()
+            .assertIsDisplayed()
     }
 }
