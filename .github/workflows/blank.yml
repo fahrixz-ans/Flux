@@ -1,4 +1,4 @@
-name: AM2DPC Android CI (Stage 5 Build & Validate)
+name: KeyTravia Android CI (Stage 5 Build & Validate)
 
 on:
   push:
@@ -183,8 +183,8 @@ jobs:
           if [ -x "$AAPT2_BIN" ]; then
             echo "=== Verifikasi Package Name & Metadata APK (aapt2) ==="
             "$AAPT2_BIN" dump badging "$APK_PATH" | head -n 5
-            if ! "$AAPT2_BIN" dump badging "$APK_PATH" | grep -q "name='com.fantrative.am2dpc.fns'"; then
-              echo "::error::Package name APK tidak sesuai (diharapkan com.fantrative.am2dpc.fns)."
+            if ! "$AAPT2_BIN" dump badging "$APK_PATH" | grep -q "name='com.fantrative.keytravia'"; then
+              echo "::error::Package name APK tidak sesuai (diharapkan com.fantrative.keytravia)."
               exit 1
             fi
           fi
@@ -192,7 +192,7 @@ jobs:
       - name: 10. Upload APK Debug Artifact (Test F)
         uses: actions/upload-artifact@v4
         with:
-          name: AM2DPC-Stage5-Debug-APK
+          name: KeyTravia-Stage5-Debug-APK
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14

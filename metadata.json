@@ -1,6 +1,6 @@
 {
-  "name": "AM2DPC",
-  "description": "Android application for analyzing Alight Motion XML projects and reconstructing their timeline structure as preparation for creating editable CapCut draft projects.",
+  "name": "KeyTravia",
+  "description": "KeyTravia is an Android application for analyzing Alight Motion XML projects, previewing timelines with synchronized audio, exporting MP4 videos, and preparing CapCut draft conversions.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

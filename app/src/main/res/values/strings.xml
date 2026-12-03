@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">AM2DPC</string>
-    <string name="app_full_name">AM TO DRAFT PROJECT CAPCUT</string>
-    <string name="app_tagline">AM TO DRAFT PROJECT CAPCUT</string>
-    <string name="app_description">Android application for analyzing Alight Motion XML projects and reconstructing their timeline structure as preparation for creating editable CapCut draft projects.</string>
+    <string name="app_name">KeyTravia</string>
+    <string name="app_full_name">Alight Motion to CapCut Studio</string>
+    <string name="app_tagline">Alight Motion to CapCut Studio</string>
+    <string name="app_description">KeyTravia adalah aplikasi Android karya Fantrative untuk menganalisis XML Alight Motion, meninjau preview audio-visual, mengekspor video MP4, serta menyiapkan konversi draft CapCut.</string>
 
     <!-- Halaman Utama & Aksi -->
     <string name="btn_pick_xml">Pilih XML Alight Motion</string>
@@ -69,7 +69,7 @@
 
     <!-- Pengaturan -->
     <string name="settings_title">Pengaturan</string>
-    <string name="settings_subtitle">Konfigurasi modul AM2DPC &amp; status kesiapan tahap berikutnya</string>
+    <string name="settings_subtitle">Konfigurasi modul KeyTravia &amp; status kesiapan tahap berikutnya</string>
     <string name="settings_section_storage">Akses Berkas &amp; Keamanan</string>
     <string name="settings_section_capcut">Integrasi Draft CapCut</string>
     <string name="settings_section_shizuku">Akses Sistem &amp; Shizuku</string>
@@ -77,7 +77,7 @@
     <string name="settings_section_about">Tentang Aplikasi</string>
 
     <!-- Content Descriptions -->
-    <string name="cd_app_logo">Logo AM2DPC</string>
+    <string name="cd_app_logo">Logo KeyTravia</string>
     <string name="cd_settings_button">Buka halaman Pengaturan</string>
     <string name="cd_back_button">Kembali ke halaman utama</string>
     <string name="cd_pick_xml_icon">Ikon pilih berkas XML</string>

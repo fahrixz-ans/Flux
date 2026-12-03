@@ -9,11 +9,11 @@ plugins {
 }
 
 android {
-  namespace = "com.fantrative.am2dpc.fns"
+  namespace = "com.fantrative.keytravia"
   compileSdk { version = release(36) { minorApiLevel = 1 } }
 
   defaultConfig {
-    applicationId = "com.fantrative.am2dpc.fns"
+    applicationId = "com.fantrative.keytravia"
     minSdk = 26
     targetSdk = 36
     versionCode = 1

@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "AM2DPC"
+rootProject.name = "KeyTravia"
 
 include(":app")
