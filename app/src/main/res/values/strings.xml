@@ -9,6 +9,7 @@
     <string name="btn_pick_xml">Pilih XML Alight Motion</string>
     <string name="btn_analyze_xml">Analisis XML</string>
     <string name="btn_open_timeline_analyzer">Buka Timeline Analyzer</string>
+    <string name="btn_open_media_relinker">Buka Media Relinker</string>
     <string name="btn_convert_capcut">Convert ke CapCut</string>
     <string name="btn_settings">Pengaturan</string>
     <string name="btn_clear_log">Bersihkan Log</string>
@@ -47,6 +48,10 @@
     <string name="section_layer_detail">Detail Layer</string>
     <string name="section_validation_warnings">Peringatan Parsing &amp; Validasi</string>
 
+    <!-- Media Relinker (Stage 4) -->
+    <string name="media_relinker_title">Media Relinker</string>
+    <string name="media_relinker_subtitle">Verifikasi aksesibilitas &amp; tautkan ulang media Alight Motion melalui SAF</string>
+
     <!-- Status Panel & Log -->
     <string name="section_status_panel">Status Proses</string>
     <string name="section_activity_log">Log Aktivitas</string>
@@ -70,5 +75,6 @@
     <string name="cd_pick_xml_icon">Ikon pilih berkas XML</string>
     <string name="cd_analyze_xml_icon">Ikon analisis XML</string>
     <string name="cd_timeline_icon">Ikon timeline analyzer</string>
+    <string name="cd_relinker_icon">Ikon media relinker</string>
     <string name="cd_convert_icon">Ikon konversi ke CapCut</string>
 </resources>
